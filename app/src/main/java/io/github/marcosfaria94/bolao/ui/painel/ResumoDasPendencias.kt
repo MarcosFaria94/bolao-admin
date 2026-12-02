@@ -4,17 +4,16 @@ import io.github.marcosfaria94.bolao.data.Estado
 import io.github.marcosfaria94.bolao.data.Operacoes
 import io.github.marcosfaria94.bolao.data.Pendencia
 import io.github.marcosfaria94.bolao.data.Pendencias
+import io.github.marcosfaria94.bolao.ui.caixa.ROTA_MENU_EFETIVAR
 
 /** Os tipos de pendência do resumo do Painel de Jogos, na ordem em que aparecem. */
 enum class TipoDoResumo(val rotulo: String) {
-    /**
-     * Desde a 0.44, "Rascunhos" (pedido do usuário; de 0.30 a 0.43, "Apostas não registradas"; até a 0.29, "Falta
-     * registrar"): abre a tela dos rascunhos ([ROTA_RASCUNHOS]), com o "Registrar em lote".
-     */
-    REGISTRAR("Rascunhos"),
+    // Os rascunhos ("Rascunhos" na 0.44; "Apostas não registradas" de 0.30 a 0.43) saíram das pendências na 0.45 (pedido do
+    // usuário): ficam no botão "Rascunhos" do Painel, perto dos jogos favoritos.
     /**
      * As apostas registradas que falta efetivar no site (desde a 0.44, "Apostas não efetivadas", pedido do usuário; de 0.36
-     * a 0.43, "A confirmar"; até a 0.35 contavam em "Sem comprovante").
+     * a 0.43, "A confirmar"; até a 0.35 contavam em "Sem comprovante"). Desde a 0.45 abre a Loteria com o menu aberto e o
+     * "Efetivar apostas" em destaque ([ROTA_MENU_EFETIVAR]); antes, os Comprovantes.
      */
     CONFIRMAR("Apostas não efetivadas"),
     /** Desde a 0.36, só os rateios esperando os Pix. */
@@ -47,8 +46,7 @@ fun resumoDasPendencias(e: Estado, pendencias: List<Pendencia>): List<ItemDoResu
     val conferir = if (e.individual) 0 else Operacoes.apostasParaConferir(e).size + Operacoes.rateiosParaConferir(e).size
     val envios = porTipo[Pendencia.Tipo.ENVIO].orEmpty()
     return listOfNotNull(
-        primeira(Pendencia.Tipo.RASCUNHO)?.let { ItemDoResumo(TipoDoResumo.REGISTRAR, quantas(Pendencia.Tipo.RASCUNHO), ROTA_RASCUNHOS) },
-        ItemDoResumo(TipoDoResumo.CONFIRMAR, aConfirmar, comprovantes).takeIf { aConfirmar > 0 },
+        ItemDoResumo(TipoDoResumo.CONFIRMAR, aConfirmar, ROTA_MENU_EFETIVAR).takeIf { aConfirmar > 0 },
         ItemDoResumo(TipoDoResumo.SEM_COMPROVANTE, semComprovante, comprovantes).takeIf { semComprovante > 0 },
         ItemDoResumo(TipoDoResumo.CONFERIR, conferir, comprovantes).takeIf { conferir > 0 },
         envios.takeIf { it.isNotEmpty() }?.let { ItemDoResumo(TipoDoResumo.ENVIAR, it.size, if (it.size == 1) it.single().destino else comprovantes) },

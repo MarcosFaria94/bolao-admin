@@ -127,15 +127,21 @@ sealed interface Saida {
     data class Descartada(val aviso: String?) : Saida
 }
 
+/** O aviso do volante completo que sai da página com os rascunhos desligados (desde a 0.45). */
+const val AVISO_SEM_RASCUNHOS = "Aposta descartada: os rascunhos estão desligados (Ajustes > Parâmetros)."
+
 /**
  * O que acontece com a aposta [a] ao sair da tela. [gravada] = como ela está no app agora (null =
- * ainda não gravada); [nova] = a tela foi aberta como aposta nova.
+ * ainda não gravada); [nova] = a tela foi aberta como aposta nova. [permitir] (desde a 0.45, o parâmetro "Permitir
+ * rascunhos"): desligado, o volante completo que ainda não era rascunho é descartado (o rascunho aberto continua).
  */
-fun saidaDaTela(a: Aposta, gravada: Aposta?, nova: Boolean): Saida = when {
+fun saidaDaTela(a: Aposta, gravada: Aposta?, nova: Boolean, permitir: Boolean = true): Saida = when {
     gravada?.registrada == true -> Saida.Nada
+    ficaEmAndamento(a) && !permitir && gravada == null -> Saida.Descartada(AVISO_SEM_RASCUNHOS)
     ficaEmAndamento(a) -> Saida.EmAndamento(
+        // Desde a 0.45 o aviso diz onde o rascunho fica (até a 0.44, "Aposta em andamento: falta registrar.").
         if (!nova) null
-        else "Aposta em andamento: " + if (volanteCompleto(a)) "falta registrar." else "falta completar o volante.",
+        else if (volanteCompleto(a)) AVISO_RASCUNHO_GUARDADO else "Aposta em andamento: falta completar o volante.",
     )
     else -> Saida.Descartada(
         if (gravada != null || algoEscolhido(a)) {
@@ -179,8 +185,14 @@ class ApostaEmEdicao(
         if (ficaEmAndamento(novo)) {
             conhecidas += novo
             if (conhecidas.size > 50) conhecidas.removeAt(1)
-            repo.enfileirar { e -> if (e.apostas.any { it.id == novo.id && it.registrada }) e else Operacoes.salvarRascunho(e, novo) }
+            repo.enfileirar { e -> if (!podeGuardar(e, novo)) e else Operacoes.salvarRascunho(e, novo) }
         }
+    }
+
+    /** A aposta [a] pode ficar gravada como rascunho: não foi registrada e os rascunhos estão permitidos (ou ela já era um). */
+    private fun podeGuardar(e: Estado, a: Aposta): Boolean {
+        val gravada = e.apostas.firstOrNull { it.id == a.id }
+        return gravada?.registrada != true && (e.parametros.permitirRascunhos || gravada != null)
     }
 
     /**
@@ -256,7 +268,7 @@ class ApostaEmEdicao(
      */
     fun novoRascunho(proxima: Aposta) {
         val a = aposta
-        if (ficaEmAndamento(a)) repo.enfileirar { e -> if (e.apostas.any { it.id == a.id && it.registrada }) e else Operacoes.salvarRascunho(e, a) }
+        if (ficaEmAndamento(a)) repo.enfileirar { e -> if (!podeGuardar(e, a)) e else Operacoes.salvarRascunho(e, a) }
         recomecar(proxima, emptyList())
     }
 
@@ -283,7 +295,7 @@ class ApostaEmEdicao(
             runCatching {
                 var aviso: String? = null
                 repo.atualizar { e ->
-                    when (val s = saidaDaTela(a, e.apostas.firstOrNull { it.id == a.id }, nova)) {
+                    when (val s = saidaDaTela(a, e.apostas.firstOrNull { it.id == a.id }, nova, e.parametros.permitirRascunhos)) {
                         Saida.Nada -> e
                         is Saida.EmAndamento -> {
                             aviso = s.aviso

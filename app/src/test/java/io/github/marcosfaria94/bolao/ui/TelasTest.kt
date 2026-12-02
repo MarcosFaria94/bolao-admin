@@ -465,13 +465,14 @@ class TelasTest {
         val resumo = resumoDasPendencias(e, Pendencias.de(e, hoje.atTime(12, 0)))
         assertEquals(
             // Desde a 0.36 a aposta sem o comprovante da Caixa é "A confirmar" (CONFIRMAR); "Sem comprovante" ficou para os Pix.
-            listOf(TipoDoResumo.REGISTRAR to 1, TipoDoResumo.CONFIRMAR to 1, TipoDoResumo.CONFERIR to 1, TipoDoResumo.ENVIAR to 1, TipoDoResumo.APORTE to 1),
+            // Desde a 0.45 os rascunhos não são pendência.
+            listOf(TipoDoResumo.CONFIRMAR to 1, TipoDoResumo.CONFERIR to 1, TipoDoResumo.ENVIAR to 1, TipoDoResumo.APORTE to 1),
             resumo.map { it.tipo to it.quantidade },
         )
-        // Cada quadrinho abre a tela que resolve: os Rascunhos (desde a 0.44; até a 0.43, a aposta), os Comprovantes, o
-        // comprovante (um só), o aporte.
-        assertEquals(listOf("rascunhos", "comprovantes", "comprovantes", "comprovante/c1", "aporte"), resumo.map { it.destino })
-        assertEquals(5, quantasPendencias(resumo))
+        // Cada quadrinho abre a tela que resolve: a Loteria com o menu (desde a 0.45; antes, os Comprovantes), os
+        // Comprovantes, o comprovante (um só), o aporte.
+        assertEquals(listOf("caixa?menu=efetivar", "comprovantes", "comprovante/c1", "aporte"), resumo.map { it.destino })
+        assertEquals(4, quantasPendencias(resumo))
         // Dois para enviar: os Comprovantes (que têm o "Enviar ao grupo").
         val c2 = c.copy(id = "c2", apostaId = "x")
         val dois = e.copy(comprovantes = listOf(c, c2))
@@ -620,8 +621,9 @@ class TelasTest {
         val descartada = Saida.Descartada("Aposta descartada: o volante ficou incompleto.")
 
         // Aposta nova.
-        assertEquals(Saida.EmAndamento("Aposta em andamento: falta registrar."), saidaDaTela(completa, null, nova = true))
-        assertEquals(Saida.EmAndamento("Aposta em andamento: falta registrar."), saidaDaTela(completa.copy(comprovante = comprovante), completa, nova = true))
+        // Desde a 0.45 o aviso diz onde o rascunho fica (até a 0.44, "Aposta em andamento: falta registrar.").
+        assertEquals(Saida.EmAndamento("Rascunho guardado: ele fica em Rascunhos, no Painel de Jogos."), saidaDaTela(completa, null, nova = true))
+        assertEquals(Saida.EmAndamento("Rascunho guardado: ele fica em Rascunhos, no Painel de Jogos."), saidaDaTela(completa.copy(comprovante = comprovante), completa, nova = true))
         assertEquals(Saida.EmAndamento("Aposta em andamento: falta completar o volante."), saidaDaTela(metade.copy(comprovante = comprovante), null, nova = true))
         assertEquals(descartada, saidaDaTela(metade, null, nova = true))
         // Nada escolhido: descarta sem aviso.
@@ -742,11 +744,11 @@ class TelasTest {
         assertEquals(e.config.preco(Modalidade.QUINA), proxima.valor)
         // O aviso das apostas que falta confirmar, no alto do volante (desde a 0.36; antes, o comprovante que faltava).
         assertEquals(
-            "Falta efetivar a aposta Nº3: efetive na aba Loteria (botão \"Efetivar apostas\"). Quando ela entra no carrinho do site, o app confirma sozinho.",
+            "Falta efetivar a aposta Nº3: efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"). Quando ela entra no carrinho do site, o app confirma sozinho.",
             textoFaltaComprovante(listOf(3)),
         )
         assertEquals(
-            "Falta efetivar as apostas Nº3, Nº4 e Nº5: efetive na aba Loteria (botão \"Efetivar apostas\"). Quando elas entram no carrinho do site, o app confirma sozinho.",
+            "Falta efetivar as apostas Nº3, Nº4 e Nº5: efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"). Quando elas entram no carrinho do site, o app confirma sozinho.",
             textoFaltaComprovante(listOf(5, 3, 4)),
         )
         // A confirmação do "Descartar tudo" dos Comprovantes (só os jogos, desde a 0.26).

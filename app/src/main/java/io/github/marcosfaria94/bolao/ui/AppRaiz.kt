@@ -140,7 +140,7 @@ import io.github.marcosfaria94.bolao.ui.caixa.PaginaFixaDaCaixa
 import io.github.marcosfaria94.bolao.ui.caixa.ROTA_CAIXA
 import io.github.marcosfaria94.bolao.ui.caixa.ROTULO_CAIXA
 import io.github.marcosfaria94.bolao.ui.caixa.RECARREGAR_A_PAGINA
-import io.github.marcosfaria94.bolao.ui.painel.ROTA_RASCUNHOS
+import io.github.marcosfaria94.bolao.ui.painel.PADRAO_RASCUNHOS
 import io.github.marcosfaria94.bolao.ui.painel.RascunhosTela
 import io.github.marcosfaria94.bolao.ui.painel.TITULO_RASCUNHOS
 import androidx.compose.material.icons.outlined.Refresh
@@ -150,6 +150,7 @@ import androidx.compose.ui.unit.Velocity
 import io.github.marcosfaria94.bolao.ui.caixa.TITULO_CAIXA
 import io.github.marcosfaria94.bolao.ui.caixa.tecladoAberto
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import io.github.marcosfaria94.bolao.ui.comprovantes.ComprovantesTela
 import io.github.marcosfaria94.bolao.ui.comum.BarraTitulo
 import io.github.marcosfaria94.bolao.ui.comum.ComprovanteTela
@@ -236,12 +237,12 @@ internal fun paginaAoSoltar(comeco: Int, agora: Float, velocidade: Float): Int {
 private const val VELOCIDADE_DA_TROCA = 900f
 
 /** Telas que não limpam o filtro do Histórico: o próprio "Filtrar", os Comprovantes e o Painel de Jogos. */
-private val MANTEM_O_FILTRO = setOf(ROTA_FILTRO, ROTA_COMPROVANTES, ROTA_PAINEL, ROTA_FAVORITOS, ROTA_RASCUNHOS)
+private val MANTEM_O_FILTRO = setOf(ROTA_FILTRO, ROTA_COMPROVANTES, ROTA_PAINEL, ROTA_FAVORITOS, PADRAO_RASCUNHOS)
 
 /** Telas sem a seta de voltar na barra de cima (fecham deslizando o dedo, puxando para baixo ou pelo voltar do celular). */
 private val SEM_SETA = setOf(
     "aporte", "rateio", "extrato", "extrato/{mes}", ROTA_FILTRO, "saldo", ROTA_COMPROVANTES, ROTA_PAINEL, ROTA_SECAO_AJUSTES, "integridade",
-    ROTA_INDICES, ROTA_SESSOES, ROTA_FAVORITOS, ROTA_ESTATISTICAS, ROTA_RASCUNHOS,
+    ROTA_INDICES, ROTA_SESSOES, ROTA_FAVORITOS, ROTA_ESTATISTICAS, PADRAO_RASCUNHOS,
 )
 
 /** A página do jogo (o volante, a aposta aberta ou os Detalhes): nos Detalhes, o título "← Aposta" também volta. */
@@ -448,6 +449,12 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
         val aba = Aba.entries.firstOrNull { it.rota == r }
         when {
             r.startsWith(PREFIXO_DA_CALCULADORA) -> abrirCalculadora(modalidadeDoPedido(r))
+            // A Loteria com o menu do app aberto (desde a 0.45: a pendência "Apostas não efetivadas", com o "Efetivar apostas"
+            // em destaque).
+            r.startsWith("$ROTA_CAIXA?menu=") -> {
+                irParaAba(Aba.CAIXA)
+                caixa.abrirMenu(destacar = r.substringAfter("menu=").takeIf { it.isNotBlank() })
+            }
             aba != null -> irParaAba(aba)
             r in PARA_A_HOME -> irParaAba(Aba.HOME)
             r == "apostar" -> irParaAba(Aba.JOGOS)
@@ -501,6 +508,18 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
     // baixo some.
     val naCaixa = ehAba && abaAtual == Aba.CAIXA
     val tecladoNaCaixa = naCaixa && tecladoAberto()
+    // A Loteria parada há 1 minuto ou mais volta para a página inicial do site quando aparece de novo (desde a 0.45): ao entrar
+    // na aba e ao voltar ao app com ela aberta. Fora dela, o menu do app fecha.
+    LaunchedEffect(naCaixa) { if (naCaixa) caixa.aoAparecer() else caixa.fecharMenu() }
+    val naCaixaAgora by rememberUpdatedState(naCaixa)
+    val ciclo = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(ciclo, caixa) {
+        val observador = androidx.lifecycle.LifecycleEventObserver { _, ev ->
+            if (ev == androidx.lifecycle.Lifecycle.Event.ON_RESUME && naCaixaAgora) caixa.aoAparecer()
+        }
+        ciclo.lifecycle.addObserver(observador)
+        onDispose { ciclo.lifecycle.removeObserver(observador) }
+    }
     // A ação que a tela de cima pôs na barra (o "Detalhes →" da página do jogo).
     val acao = barra.acao?.takeIf { !ehAba && it.dono === entrada }
     /** O título da tela [r] (na barra de cima). */
@@ -510,7 +529,7 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
         ROTA_COMPROVANTES -> "Comprovantes"
         ROTA_PAINEL -> "Painel de Jogos"
         ROTA_FAVORITOS -> TITULO_FAVORITOS
-        ROTA_RASCUNHOS -> TITULO_RASCUNHOS
+        PADRAO_RASCUNHOS -> TITULO_RASCUNHOS
         ROTA_SESSOES -> TITULO_SESSOES
         ROTA_SECAO_AJUSTES -> SecaoAjuste.de(e?.arguments?.getString("secao"))?.titulo(estado.individual) ?: "Ajustes"
         "aporte" -> "Aporte"
@@ -761,10 +780,15 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
                 }
             }
             // Os rascunhos (desde a 0.44, a linha "Rascunhos" do Painel; até a 0.43, "Apostas não registradas", que abria o
-            // primeiro deles): a lista, com o "Registrar em lote". Fecham como o Painel.
-            composable(ROTA_RASCUNHOS) { e ->
+            // primeiro deles): a lista, com o "Registrar em lote". Fecham como o Painel. Desde a 0.45 com o filtro da modalidade
+            // (o atalho da página do jogo passa a modalidade; pelo Painel, todas).
+            composable(
+                PADRAO_RASCUNHOS,
+                arguments = listOf(navArgument("modalidade") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) { e ->
+                val m = e.arguments?.getString("modalidade")?.let { n -> runCatching { Modalidade.valueOf(n) }.getOrNull() }
                 TelaDeCima(nav, e) {
-                    Box(Modifier.fillMaxSize().deslizarParaFechar { fechar(nav, e) }) { RascunhosTela(estado, abrir = ::abrir) }
+                    Box(Modifier.fillMaxSize().deslizarParaFechar { fechar(nav, e) }) { RascunhosTela(estado, abrir = ::abrir, modalidadeInicial = m) }
                 }
             }
             // Os jogos favoritos (desde a 0.29, o botão embaixo de "MEUS JOGOS" no Painel): fecham como o Painel.

@@ -366,6 +366,8 @@ object Transcricao {
         val semEspelho: Boolean = false,
         /** A sessão do site expirou (desde a 0.42): o lote para, e as outras apostas não vão para o limbo. */
         val sessao: Boolean = false,
+        /** O concurso da aposta já fechou e o site está neste, o seguinte (desde a 0.45); 0 = não foi isso. */
+        val proximoConcurso: Int = 0,
         val mensagem: String = "",
     )
 

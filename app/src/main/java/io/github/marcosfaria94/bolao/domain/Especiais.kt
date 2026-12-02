@@ -87,6 +87,31 @@ object Especiais {
         else -> null
     }
 
+    /**
+     * Até quantos dias antes ou depois da [epoca] um concurso especial ainda é o especial tradicional da modalidade (desde a
+     * 0.45). A Quina Friday (concurso 7173, 29/11/2026) saía no aviso do celular como "Quina de São João", com o k1 dos
+     * especiais de junho: o app achava que todo especial da Quina era o de São João.
+     */
+    const val DIAS_DA_EPOCA = 21L
+
+    /** O sorteio do dia [dia] cai na época do especial tradicional da modalidade [m] (sem o dia, vale: não dá para saber). */
+    fun daEpoca(m: Modalidade, dia: LocalDate?): Boolean {
+        val e = epoca(m) ?: return false
+        if (dia == null) return true
+        return (-1..1).any { d -> kotlin.math.abs(java.time.temporal.ChronoUnit.DAYS.between(e.atYear(dia.year + d), dia)) <= DIAS_DA_EPOCA }
+    }
+
+    /**
+     * O nome do concurso especial [concurso] da modalidade [m], com o sorteio no dia [dia] (desde a 0.45): o dos anunciados
+     * ([CONHECIDOS]), o dos concursos com preço próprio ([PrecosDosConcursos], ex.: "Quina Friday"), o especial tradicional
+     * da modalidade quando o sorteio cai na época dele ([daEpoca]) ou, fora dela, "Concurso especial da Quina".
+     */
+    fun nome(m: Modalidade, concurso: Int?, dia: LocalDate?): String =
+        doConcurso(m, concurso)?.nome
+            ?: concurso?.takeIf { it > 0 }?.let { n -> PrecosDosConcursos.LISTA.firstOrNull { it.modalidade == m && it.concurso == n }?.nome }
+            ?: nomeDoEspecial(m)?.takeIf { daEpoca(m, dia) }
+            ?: "Concurso especial da ${m.nome}"
+
     /** O nome do concurso especial de cada modalidade (o do valor acumulado para ele). */
     fun nomeDoEspecial(m: Modalidade): String? = when (m) {
         Modalidade.MEGA_SENA -> "Mega da Virada"

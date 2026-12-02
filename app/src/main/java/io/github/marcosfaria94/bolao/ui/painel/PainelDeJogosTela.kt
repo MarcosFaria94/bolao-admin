@@ -240,6 +240,12 @@ fun PainelDeJogosTela(estado: Estado, resumo: List<ItemDoResumo>, abrir: (String
                     })
                     // Os jogos favoritos (desde a 0.29, um botão que abre a tela deles; na 0.28, uma seção no fim).
                     if (!selecionando) BotaoDosFavoritos(estado.favoritos.size) { abrir(ROTA_FAVORITOS) }
+                    // Os rascunhos (desde a 0.45, logo abaixo dos favoritos; pedido do usuário: "tire o registro de Rascunho das
+                    // pendências, coloque próximo de jogos favoritos"). Com os rascunhos desligados, só enquanto houver algum.
+                    val nRascunhos = Operacoes.rascunhos(estado).size
+                    if (!selecionando && (estado.parametros.permitirRascunhos || nRascunhos > 0)) {
+                        AtalhoDosRascunhos(TITULO_RASCUNHOS, nRascunhos, Modifier.padding(bottom = 4.dp)) { abrir(ROTA_RASCUNHOS) }
+                    }
                     // A dica (desde a 0.28, no lugar das lixeiras): segurar uma aposta abre a seleção.
                     if (podem.isNotEmpty() && !selecionando) Dica(DICA_DAS_APOSTAS)
                 }
@@ -415,7 +421,7 @@ fun textoDosFavoritos(apostas: List<Aposta>, individual: Boolean): String {
         val lista = if (concursos.size == 1) concursos[0] else concursos.dropLast(1).joinToString(", ") + " e " + concursos.last()
         "As ${apostas.size} apostas vão para os próximos concursos ($lista)"
     }
-    val lembrete = if (individual) "" else " Depois, efetive na aba Loteria (botão \"Efetivar apostas\")."
+    val lembrete = if (individual) "" else " Depois, efetive na aba Loteria (menu \"<\", \"Efetivar apostas\")."
     return "$destino, e ${Dinheiro.rs(valor)} sai do saldo.$lembrete"
 }
 
@@ -615,7 +621,6 @@ private fun corPendente(): Color = corApuracao()
 /** O ícone e a cor de cada tipo de pendência do resumo. */
 @Composable
 private fun visualDo(tipo: TipoDoResumo): Pair<ImageVector, Color> = when (tipo) {
-    TipoDoResumo.REGISTRAR -> Icons.Outlined.EditNote to Color(0xFFE07B1F)
     // Desde a 0.36: as apostas a confirmar (o trevo das Loterias Caixa, onde se aposta) e os Pix que faltam.
     TipoDoResumo.CONFIRMAR -> Icones.TrevoDaCaixa to Barra.contador
     TipoDoResumo.SEM_COMPROVANTE -> Icons.AutoMirrored.Outlined.ReceiptLong to Barra.contador

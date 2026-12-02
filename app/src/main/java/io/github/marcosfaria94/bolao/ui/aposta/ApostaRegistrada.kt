@@ -593,7 +593,7 @@ const val SITUACAO_A_CONFIRMAR = "Não efetivada"
 const val SITUACAO_EFETIVACAO_FALHOU = "Efetivação falhou"
 
 /** O que fazer com a aposta que ainda não foi efetivada (desde a 0.44; na 0.36 a 0.43, fazer no site e confirmar). */
-const val COMO_CONFIRMAR = "Efetive a aposta na aba Loteria (botão \"Efetivar apostas\"): quando ela entra no carrinho do site, o app " +
+const val COMO_CONFIRMAR = "Efetive a aposta na aba Loteria (menu \"<\", \"Efetivar apostas\"): quando ela entra no carrinho do site, o app " +
     "confirma sozinho. Até lá, ela ainda pode ser descartada."
 
 /** Depois de uma efetivação que falhou (desde a 0.44): confirmar à mão quem fez a aposta direto no site. */

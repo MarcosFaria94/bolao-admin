@@ -109,6 +109,9 @@ import io.github.marcosfaria94.bolao.ui.caixa.ROTA_CAIXA
 import io.github.marcosfaria94.bolao.ui.aposta.SecaoApostaRegistrada
 import io.github.marcosfaria94.bolao.ui.aposta.SecaoVolante
 import io.github.marcosfaria94.bolao.ui.aposta.AVISO_NOVO_RASCUNHO
+import io.github.marcosfaria94.bolao.ui.painel.AtalhoDosRascunhos
+import io.github.marcosfaria94.bolao.ui.painel.rotaDosRascunhos
+import io.github.marcosfaria94.bolao.ui.painel.tituloDoAtalhoDosRascunhos
 import io.github.marcosfaria94.bolao.ui.aposta.novaAposta
 import io.github.marcosfaria94.bolao.ui.aposta.proximaAposta
 import io.github.marcosfaria94.bolao.ui.aposta.rascunhoDa
@@ -185,9 +188,6 @@ fun ModalidadeTela(
     // A página de um concurso especial (desde a 0.27); a página normal deixa de fora as apostas em andamento
     // dos especiais que aparecem à parte nos Jogos.
     val esp: ConcursoEspecial? = especial?.let { Especiais.doConcurso(m, it) }
-    val separados = remember(itens) {
-        Especiais.aParte(Instant.now(), { itens[it]?.proximoNumero }).filter { it.modalidade == m }.map { it.concurso }.toSet()
-    }
     val hoje = LocalDate.now()
     val escopo = rememberCoroutineScope()
     // Duas páginas lado a lado: a do jogo (0) e os Detalhes (1).
@@ -239,13 +239,15 @@ fun ModalidadeTela(
         Box(Modifier.fillMaxSize().padding(24.dp)) { Text("Esta aposta não existe mais.") }
         return
     }
-    // O volante: a aposta em andamento (a aberta ou a da modalidade) ou uma nova, com o volante vazio.
+    // O volante: o rascunho aberto (pela tela dos Rascunhos, por um aviso) ou uma aposta nova, com o volante vazio. Desde a
+    // 0.45 (pedido do usuário: "ao voltar pra tela de apostas novamente limpa a tela pra fazer uma nova aposta") o volante não
+    // abre mais o rascunho da modalidade: os rascunhos ficam no atalho acima do volante ([AtalhoDosRascunhos]).
     // Fica no modelo da página: ver os Detalhes não descarta nada.
     val vm: ApostaEmEdicao? = if (daRegistrada) {
         null
     } else {
         viewModel(key = "volante") {
-            val emAndamento = aberta ?: rascunhoDa(estado, m, esp?.concurso, if (esp == null) separados else emptySet())
+            val emAndamento = aberta
             ApostaEmEdicao(
                 app.repo,
                 app.escopo,
@@ -365,6 +367,13 @@ fun ModalidadeTela(
                         rolagem.scrollBy(diferenca.toFloat())
                     }
                 }
+                // O atalho dos rascunhos da modalidade (desde a 0.45, pedido do usuário: "passa a exibir um botão atalho com
+                // contador de rascunhos para aquela modalidade, o botão leva diretamente para a tela de Rascunhos"): os outros
+                // rascunhos (o do volante, quando ele já é um, não conta).
+                val outrosRascunhos = Operacoes.rascunhos(estado).count { it.modalidade == m && it.id != v.aposta.id }
+                if (outrosRascunhos > 0) {
+                    AtalhoDosRascunhos(tituloDoAtalhoDosRascunhos(m), outrosRascunhos) { abrir(rotaDosRascunhos(m)) }
+                }
                 SecaoVolante(
                     estado = estado,
                     r = v.aposta,
@@ -379,10 +388,11 @@ fun ModalidadeTela(
                         v.recomecar(proximaAposta(estado, feita, LocalDate.now(), System.currentTimeMillis()), feitas)
                     },
                     // Vários rascunhos da mesma modalidade (desde a 0.44): este fica guardado e o volante recomeça.
+                    // Com os rascunhos desligados nos Parâmetros (desde a 0.45), sem o botão.
                     aoNovoRascunho = {
                         v.novoRascunho(proximaAposta(estado, v.aposta, LocalDate.now(), System.currentTimeMillis()))
                         app.repo.avisar(AVISO_NOVO_RASCUNHO)
-                    },
+                    }.takeIf { estado.parametros.permitirRascunhos },
                 )
             }
             Spacer(Modifier.height(8.dp))

@@ -57,22 +57,23 @@ class Novidades039Test {
         // Sem achar o ícone: o espelho do que se viu no site (47dp a 27dp da borda e de baixo).
         val d = 3f
         val semCookie = lugarDoCadeado(null, 1140f, 2000f, d)
-        assertEquals(47f * d, semCookie.tamanho, 0.01f)
-        assertEquals(27f * d, semCookie.direita, 0.01f)
-        assertEquals(27f * d, semCookie.baixo, 0.01f)
+        // Desde a 0.45 o cadeado tem 72% do ícone, com o meio no mesmo lugar.
+        assertEquals(47f * 0.72f * d, semCookie.tamanho, 0.01f)
+        assertEquals((27f + 47f * 0.14f) * d, semCookie.direita, 0.01f)
+        assertEquals((27f + 47f * 0.14f) * d, semCookie.baixo, 0.01f)
         // O ícone à esquerda (a 81px da borda, 141px de largura e de altura, 81px acima do fim da página): espelhado.
         val largura = 1140f
         val altura = 2000f
         val esquerda = PosicaoDoCookie(x = (81f + 70.5f) / largura, topo = (2000f - 81f - 141f) / altura, largura = 141f / largura, altura = 141f / altura, direita = false)
         val espelho = lugarDoCadeado(esquerda, largura, altura, d)
-        assertEquals(141f, espelho.tamanho, 0.5f)
-        assertEquals(81f, espelho.direita, 0.5f)
-        assertEquals(81f, espelho.baixo, 0.5f)
+        assertEquals(141f * 0.72f, espelho.tamanho, 0.5f)
+        assertEquals(81f + 141f * 0.14f, espelho.direita, 0.5f)
+        assertEquals(81f + 141f * 0.14f, espelho.baixo, 0.5f)
         // O ícone à direita (outro site): desde a 0.44 o cadeado fica logo à esquerda dele, na mesma altura (era logo acima).
         val direita = esquerda.copy(x = 1f - (81f + 70.5f) / largura, direita = true)
         val aoLado = lugarDoCadeado(direita, largura, altura, d)
         assertEquals(81f + 141f + 8f * d, aoLado.direita, 0.5f)
-        assertEquals(81f, aoLado.baixo, 0.5f)
+        assertEquals(81f + 141f * 0.14f, aoLado.baixo, 0.5f)
         // A cor: a do ícone (com a opacidade); sem ela, o azul a 50% da foto; o ícone branco, num fundo claro azul-noite.
         assertEquals(Color(COR_DO_COOKIE), corDoCadeado(null))
         assertEquals(0.4f, corDoCadeado(c.copy(cor = 0xFF0056A7.toInt(), opacidade = 0.4f)).alpha, 0.01f)

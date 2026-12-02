@@ -568,7 +568,7 @@ const val SECAO_CONFIRMAR = "Apostas não efetivadas"
 const val EFETIVACAO_FALHOU = "efetivação falhou"
 
 /** O que fazer com as apostas a confirmar. */
-const val TEXTO_CONFIRMAR = "Efetive as apostas na aba Loteria (botão \"Efetivar apostas\"): quando elas entram no carrinho do site, o " +
+const val TEXTO_CONFIRMAR = "Efetive as apostas na aba Loteria (menu \"<\", \"Efetivar apostas\"): quando elas entram no carrinho do site, o " +
     "app confirma sozinho. Se a efetivação falhar e você apostar direto no site, confirme aqui."
 
 /** O botão que confirma as apostas: "Confirmar a aposta" ou "Confirmar todas (3)". */

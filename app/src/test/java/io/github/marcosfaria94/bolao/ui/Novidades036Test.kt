@@ -154,11 +154,11 @@ class Novidades036Test {
         // O aviso do volante pronto.
         // Desde a 0.44: efetivar na aba Loteria (o app confirma sozinho).
         assertEquals(
-            "Registre a aposta e efetive na aba Loteria (botão \"Efetivar apostas\"): quando ela entra no carrinho do site, o app confirma sozinho.",
+            "Registre a aposta e efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"): quando ela entra no carrinho do site, o app confirma sozinho.",
             textoDoVolantePronto(1, comEspelho = false, concursos = 1),
         )
         assertEquals(
-            "Registre as apostas e efetive na aba Loteria (botão \"Efetivar apostas\"), com a Aposta espelho, com a " +
+            "Registre as apostas e efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"), com a Aposta espelho, com a " +
                 "teimosinha de 3 concursos: quando elas entram no carrinho do site, o app confirma sozinho.",
             textoDoVolantePronto(6, comEspelho = true, concursos = 3),
         )

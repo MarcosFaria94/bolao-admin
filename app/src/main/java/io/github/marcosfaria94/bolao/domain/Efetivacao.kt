@@ -24,8 +24,11 @@ object Efetivacao {
         data object Indo : Situacao
         /** Está no carrinho do site (o contador do site subiu). */
         data object NoCarrinho : Situacao
-        /** Não foi: o porquê ([sessao] = a sessão do site expirou; [parcial] = o volante ficou marcado para conferir). */
-        data class Falhou(val mensagem: String, val sessao: Boolean = false, val parcial: Boolean = false) : Situacao
+        /**
+         * Não foi: o porquê ([sessao] = a sessão do site expirou; [parcial] = o volante ficou marcado para conferir;
+         * [proximoConcurso], desde a 0.45: o concurso já fechou e o site está nesse, o seguinte; 0 = não foi isso).
+         */
+        data class Falhou(val mensagem: String, val sessao: Boolean = false, val parcial: Boolean = false, val proximoConcurso: Int = 0) : Situacao
         /** O lote parou antes dela (a sessão expirou numa aposta de antes). */
         data object NaoEnviada : Situacao
     }

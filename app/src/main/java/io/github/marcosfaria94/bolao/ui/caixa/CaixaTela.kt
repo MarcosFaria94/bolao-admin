@@ -65,6 +65,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -201,6 +202,122 @@ class NavegadorDaCaixa(private val contexto: Context) {
     /** As apostas que já foram para o carrinho do site (pelos ids). */
     val transcritas = mutableStateListOf<String>()
 
+    /**
+     * O menu do app na página (desde a 0.45, pedido do usuário: "crie um botão < no meio da página que abre um menu próprio"):
+     * aberto ou fechado e o item em [destaque] (ex.: [ITEM_EFETIVAR], quando a Loteria abre pela pendência "Apostas não
+     * efetivadas"; null = nenhum).
+     */
+    var menuAberto by mutableStateOf(false)
+        private set
+    var destaque by mutableStateOf<String?>(null)
+        private set
+
+    fun abrirMenu(destacar: String? = null) {
+        destaque = destacar
+        podeVoltar = runCatching { web?.canGoBack() == true }.getOrDefault(false)
+        podeAvancar = runCatching { web?.canGoForward() == true }.getOrDefault(false)
+        menuAberto = true
+    }
+
+    /** Fecha o menu na hora (sem animação: pedido do usuário, "ao clicar fora ou para recolher ele fecha instantaneamente"). */
+    fun fecharMenu() {
+        menuAberto = false
+        destaque = null
+    }
+
+    /** O "Voltar" e o "Avançar" do menu valem (o site tem página antes ou depois). */
+    var podeVoltar by mutableStateOf(false)
+        private set
+    var podeAvancar by mutableStateOf(false)
+        private set
+
+    /** O "Avançar" do menu: a página seguinte do site (depois de um voltar). */
+    fun avancar(): Boolean {
+        val w = web ?: return false
+        if (!w.canGoForward()) return false
+        w.goForward()
+        return true
+    }
+
+    /** A última vez que a página foi usada (o dedo nela, o menu, o lote), para a volta depois de [OCIOSIDADE_MS] parada. */
+    @Volatile
+    private var usadaEm = 0L
+
+    /** A página foi usada agora. */
+    fun usou() {
+        usadaEm = android.os.SystemClock.elapsedRealtime()
+    }
+
+    /**
+     * A tela da Loteria apareceu (ao entrar na aba ou ao voltar ao app com ela aberta). Desde a 0.45 (pedido do usuário: "toda
+     * vez que ficar idle por no mínimo 1 minuto ela recarrega a página inicial quando for mexer nessa tela, não a atual"):
+     * parada há [OCIOSIDADE_MS] ou mais, a página volta para a inicial do site (a conta continua aberta). Durante o lote, não.
+     */
+    fun aoAparecer() {
+        val agora = android.os.SystemClock.elapsedRealtime()
+        val parada = usadaEm > 0 && agora - usadaEm >= OCIOSIDADE_MS
+        if (parada && !efetivando && web != null) paginaInicial()
+        usadaEm = agora
+    }
+
+    /** O "Efetivar apostas" do menu verificando a sessão do site (o item mostra a roda). */
+    var verificandoParaEfetivar by mutableStateOf(false)
+        private set
+
+    /** A área de efetivar começa o lote sozinha, com todas as apostas (o parâmetro "Efetivação rápida", desde a 0.45). */
+    var efetivarJa by mutableStateOf(false)
+
+    /** O parâmetro "Efetivação rápida" da sessão (a tela da Loteria põe aqui). */
+    var efetivacaoRapida = false
+
+    /**
+     * O "Efetivar apostas" do menu (desde a 0.45; até a 0.44, o botão da prancheta na página). Pedido do usuário: "não vai
+     * para a tela Efetivar apostas se não tiver apostas ou se não tiver logado: apenas retorna mensagem de erro". Com
+     * [rapida] (o parâmetro "Efetivação rápida"), a área abre já mandando todas para o carrinho.
+     */
+    fun pedirEfetivacao(rapida: Boolean) {
+        if (verificandoParaEfetivar) return
+        usou()
+        if (pendentes <= 0) {
+            fecharMenu()
+            aviso = SEM_APOSTAS_PARA_EFETIVAR
+            return
+        }
+        escopo.launch {
+            verificandoParaEfetivar = true
+            val s = try { verificarSessao() } finally { verificandoParaEfetivar = false }
+            fecharMenu()
+            if (s == Efetivacao.Sessao.DESLOGADA) {
+                aviso = ENTRE_PARA_EFETIVAR
+                return@launch
+            }
+            efetivarJa = rapida
+            pedirEfetivar = true
+        }
+    }
+
+    /** O CPF e a senha do "Preenchimento rápido" (só neste celular, criptografados) e a janela que configura. */
+    val credenciais = CredenciaisDaCaixa(contexto)
+    var configurandoPreenchimento by mutableStateOf(false)
+
+    /** O script do "Preenchimento rápido" (assets/caixa/preencher.js; desde a 0.45). */
+    private val scriptDoPreenchimento: String by lazy { contexto.assets.open("caixa/preencher.js").bufferedReader().use { it.readText() } }
+
+    /**
+     * O "Preenchimento rápido" do menu (desde a 0.45, pedido do usuário: "ele preenche o CPF e senha que a pessoa configurou
+     * na página de Login da Caixa"): o script põe o [cpf] e a [senha] nos campos que estiverem na página; entrar continua
+     * com a pessoa (o app não toca no botão do site).
+     */
+    fun preencher(cpf: String, senha: String) {
+        usou()
+        val w = web ?: return
+        escopo.launch {
+            val js = "(" + scriptDoPreenchimento + ")(" + Transcricao.textoParaJavascript(cpf) + "," + Transcricao.textoParaJavascript(senha) + ")"
+            val r = runCatching { withTimeoutOrNull(3_000) { avaliar(w, js) } }.getOrNull()
+            aviso = mensagemDoPreenchimento(Transcricao.textoDoJavascript(r))
+        }
+    }
+
     private val prefs = contexto.getSharedPreferences("app", Context.MODE_PRIVATE)
 
     /**
@@ -245,16 +362,6 @@ class NavegadorDaCaixa(private val contexto: Context) {
             return novo
         }
 
-        /** O botão "Efetivar apostas" da página (desde a 0.42) foi tocado: a tela abre a área. */
-        @android.webkit.JavascriptInterface
-        fun efetivar() {
-            principal.post { pedirEfetivar = true }
-        }
-
-        /** Quantas apostas esperam (o número no botão da página). */
-        @android.webkit.JavascriptInterface
-        fun pendentes(): Int = pendentesNaPagina
-
         /**
          * O dedo encostou na página (desde a 0.44): [noTopo] = a página (e a parte rolável em que o dedo está) já está no
          * alto. Só assim puxar para baixo abre o Painel de Jogos (no meio da página, puxar para baixo rola o site).
@@ -263,6 +370,7 @@ class NavegadorDaCaixa(private val contexto: Context) {
         fun toque(noTopo: Boolean) {
             toqueNoTopo = noTopo
             toqueEm = android.os.SystemClock.uptimeMillis()
+            usou()
         }
     }
 
@@ -459,6 +567,8 @@ class NavegadorDaCaixa(private val contexto: Context) {
 
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             endereco = url
+            podeVoltar = view.canGoBack()
+            podeAvancar = view.canGoForward()
             // O site muda de página sem recarregar (só a parte depois do "#"): o ícone dos cookies de novo.
             cuidarDosCookies(view)
         }
@@ -572,19 +682,12 @@ class NavegadorDaCaixa(private val contexto: Context) {
     var sessao by mutableStateOf(Efetivacao.Sessao.VERIFICANDO)
         internal set
 
-    /** Quantas apostas esperam (o número que o botão da página mostra; a ponte lê daqui). */
-    @Volatile
-    private var pendentesNaPagina = 0
-
-    /** Quantas apostas esperam, para o botão do app (quando o da página não aparece). */
+    /** Quantas apostas esperam o site (o número na alça e no "Efetivar apostas" do menu; desde a 0.45 a página não tem o botão). */
     var pendentes by mutableIntStateOf(0)
         private set
 
-    /** Avisa a página de quantas apostas esperam (o botão chama atenção com uma ou mais). */
     fun mostrarPendentes(n: Int) {
-        pendentesNaPagina = n
         pendentes = n
-        web?.evaluateJavascript("window.__bolaoEfetivarEstado&&window.__bolaoEfetivarEstado($n)", null)
     }
 
     /** Lê se a conta está aberta no site (até 3 s; sem resposta, desconhecida). */
@@ -632,7 +735,7 @@ class NavegadorDaCaixa(private val contexto: Context) {
                         transcrever(l.item, conferirConcurso = chegada == Chegada.OUTRA)
                     }
                     transcritas.addAll(Transcricao.transcritas(l.item, r).filter { it !in transcritas })
-                    situacoes[l.chave] = if (r.noCarrinho) Efetivacao.Situacao.NoCarrinho else Efetivacao.Situacao.Falhou(r.mensagem, r.sessao, r.parcial)
+                    situacoes[l.chave] = if (r.noCarrinho) Efetivacao.Situacao.NoCarrinho else Efetivacao.Situacao.Falhou(r.mensagem, r.sessao, r.parcial, r.proximoConcurso)
                     if (r.sessao) {
                         sessao = Efetivacao.Sessao.DESLOGADA
                         parou = true
@@ -645,6 +748,7 @@ class NavegadorDaCaixa(private val contexto: Context) {
             }
         } finally {
             efetivando = false
+            usou()
         }
     }
 
@@ -743,6 +847,7 @@ private class PaginaDaCaixa(contexto: Context, private val navegador: NavegadorD
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                navegador.usou()
                 parent?.requestDisallowInterceptTouchEvent(true)
                 x0 = e.rawX
                 y0 = e.rawY
@@ -876,10 +981,17 @@ data class LugarDoCadeado(val tamanho: Float, val direita: Float, val baixo: Flo
  * a 27dp da borda e de baixo). [largura] e [altura]: o tamanho da página (px); [dp]: px por dp.
  */
 fun lugarDoCadeado(c: PosicaoDoCookie?, largura: Float, altura: Float, dp: Float): LugarDoCadeado {
-    if (c == null || c.largura <= 0f) return LugarDoCadeado(TAMANHO_DO_COOKIE * dp, MARGEM_DO_COOKIE * dp, MARGEM_DO_COOKIE * dp)
+    // Desde a 0.45 (pedido do usuário: "diminua o botão do cadeado") o cadeado tem [ESCALA_DO_CADEADO] do ícone dos cookies,
+    // com o meio no mesmo lugar de antes.
+    if (c == null || c.largura <= 0f) {
+        val t = TAMANHO_DO_COOKIE * ESCALA_DO_CADEADO * dp
+        val m = (MARGEM_DO_COOKIE + TAMANHO_DO_COOKIE * (1 - ESCALA_DO_CADEADO) / 2) * dp
+        return LugarDoCadeado(t, m, m)
+    }
     val larguraDoCookie = c.largura * largura
     val alturaDoCookie = if (c.altura > 0f) c.altura * altura else larguraDoCookie
-    val tamanho = larguraDoCookie.coerceIn(32 * dp, 64 * dp)
+    val inteiro = larguraDoCookie.coerceIn(32 * dp, 64 * dp)
+    val tamanho = inteiro * ESCALA_DO_CADEADO
     val baixoDoCookie = altura - (c.topo * altura + alturaDoCookie)
     val baixo = (baixoDoCookie + (alturaDoCookie - tamanho) / 2).coerceAtLeast(4 * dp)
     return if (c.direita) {
@@ -890,6 +1002,12 @@ fun lugarDoCadeado(c: PosicaoDoCookie?, largura: Float, altura: Float, dp: Float
         LugarDoCadeado(tamanho, (esquerdaDoCookie + (larguraDoCookie - tamanho) / 2).coerceAtLeast(4 * dp), baixo)
     }
 }
+
+/** O cadeado em relação ao ícone dos cookies (desde a 0.45; até a 0.44, do mesmo tamanho). */
+const val ESCALA_DO_CADEADO = 0.72f
+
+/** Quanto tempo a página fica parada antes de voltar para a inicial do site, quando a tela aparece de novo (desde a 0.45). */
+const val OCIOSIDADE_MS = 60_000L
 
 /** O ícone dos cookies como apareceu no site da Caixa (foto do usuário, 0.38): 47dp, a 27dp da borda e de baixo. */
 const val TAMANHO_DO_COOKIE = 47f
@@ -942,9 +1060,12 @@ fun CaixaTela(estado: Estado, navegador: NavegadorDaCaixa) {
     // O botão "Efetivar apostas" (desde a 0.42) chama atenção com uma aposta ou mais por efetivar: a página fica sabendo.
     val porEfetivar = pendentes.size - noCarrinho.size
     LaunchedEffect(porEfetivar) { navegador.mostrarPendentes(porEfetivar) }
+    // O parâmetro "Efetivação rápida" (desde a 0.45) vale para o "Efetivar apostas" do menu.
+    SideEffect { navegador.efetivacaoRapida = estado.parametros.efetivacaoRapida }
     if (navegador.pedirEfetivar) {
-        AreaDeEfetivar(estado, navegador, aoFechar = { navegador.pedirEfetivar = false })
+        AreaDeEfetivar(estado, navegador, aoFechar = { navegador.pedirEfetivar = false; navegador.efetivarJa = false })
     }
+    JanelaDoPreenchimentoDaLoteria(navegador)
 
     Column(Modifier.fillMaxSize().imePadding()) {
         // O lugar da página (desde a 0.33 a página mesmo fica na camada fixa por cima das abas, PaginaFixaDaCaixa).
@@ -1004,8 +1125,10 @@ fun PaginaFixaDaCaixa(navegador: NavegadorDaCaixa, puxao: PuxaoAlemDaBorda? = nu
             navegador.erro?.let { ErroDaPagina(it, aoTentar = { navegador.recarregar() }, aoIrAoInicio = { navegador.paginaInicial() }) }
             if (navegador.erro == null) {
                 BotaoDoCadeado(navegador, medida)
-                BotaoDeEfetivar(navegador, medida, navegador.pendentes)
+                // Desde a 0.45 o "Efetivar apostas" (a prancheta) saiu da página: fica no menu do app, que abre pela alça "<".
+                AlcaDoMenu(navegador, navegador.pendentes)
             }
+            if (navegador.menuAberto) MenuDaLoteria(navegador)
         }
         // O aviso do puxão (desde a 0.44): por cima da página, que fica numa camada acima das abas.
         if (puxao != null) {

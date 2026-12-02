@@ -27,7 +27,7 @@ import io.github.marcosfaria94.bolao.ui.painel.gruposDosRascunhos
 import io.github.marcosfaria94.bolao.ui.painel.impedimentoDoRascunho
 import io.github.marcosfaria94.bolao.ui.painel.mensagemDoLoteDeRascunhos
 import io.github.marcosfaria94.bolao.ui.painel.resumoDasPendencias
-import io.github.marcosfaria94.bolao.ui.painel.resumoDosRascunhos
+import io.github.marcosfaria94.bolao.ui.painel.contadorDeJogos
 import io.github.marcosfaria94.bolao.ui.painel.textoDoLoteDeRascunhos
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -167,13 +167,14 @@ class Novidades044Test {
         assertEquals("Falta completar o volante.", impedimentoDoRascunho(r1.copy(numeros = listOf(1, 2)), sorteado = false))
         assertEquals("Registrar 3 apostas em lote", textoDoLoteDeRascunhos(3))
         assertEquals("Registrar 1 aposta", textoDoLoteDeRascunhos(1))
-        assertEquals("2 de 3 marcados · R$ 9,00", resumoDosRascunhos(3, 2, 900))
+        // Desde a 0.45 o contador fica no rodapé ("2 de 3 marcados · R$ 9,00" no alto até a 0.44).
+        assertEquals("3 jogos", contadorDeJogos(3))
+        assertEquals("1 jogo", contadorDeJogos(1))
         assertEquals("Apostas Nº1 a Nº3 registradas: efetive na aba Loteria.", mensagemDoLoteDeRascunhos(feitas, individual = false))
         assertEquals("Aposta Nº1 registrada.", mensagemDoLoteDeRascunhos(feitas.take(1), individual = true))
-        // O resumo do Painel: "Rascunhos" abre a tela dos rascunhos; "Apostas não efetivadas", os Comprovantes.
+        // O resumo do Painel: desde a 0.45 os rascunhos saíram (ficam no atalho, perto dos favoritos).
         val resumo = resumoDasPendencias(e, Pendencias.de(e, hoje.atTime(12, 0)))
-        assertEquals(ROTA_RASCUNHOS, resumo.first { it.tipo == TipoDoResumo.REGISTRAR }.destino)
-        assertEquals("Rascunhos", TipoDoResumo.REGISTRAR.rotulo)
+        assertTrue(resumo.none { it.destino == ROTA_RASCUNHOS })
         assertEquals("Apostas não efetivadas", TipoDoResumo.CONFIRMAR.rotulo)
     }
 
@@ -183,8 +184,9 @@ class Novidades044Test {
         val doProximo = aposta("p", concurso = 7173)
         val registrada = aposta("x", numero = 1, concurso = 7172, registrada = true, pendente = false)
         val proximos = mapOf(Modalidade.QUINA to Operacoes.ProximoConcurso(7173, null, null))
-        // Desligado (o padrão): nada sai (o rascunho passa para o próximo concurso, no atualizarConcursos).
-        val desligado = estado(vencido, doProximo, registrada)
+        // Desligado: nada sai (o rascunho passa para o próximo concurso, no atualizarConcursos). Desde a 0.45 o padrão é ligado.
+        assertTrue(Parametros().excluirRascunhosVencidos)
+        val desligado = estado(vencido, doProximo, registrada, parametros = Parametros(excluirRascunhosVencidos = false))
         assertFalse(desligado.parametros.excluirRascunhosVencidos)
         assertTrue(Operacoes.excluirRascunhosVencidos(desligado, proximos).second.isEmpty())
         // Ligado: só o rascunho vencido sai.
@@ -206,13 +208,14 @@ class Novidades044Test {
         // O ícone dos cookies à esquerda (81 px da borda e de baixo, 141 px): o cadeado espelhado, na mesma altura e tamanho.
         val esquerda = PosicaoDoCookie(x = (81f + 70.5f) / largura, topo = (2000f - 81f - 141f) / altura, largura = 141f / largura, altura = 141f / altura, direita = false)
         val l = lugarDoCadeado(esquerda, largura, altura, d)
-        assertEquals(141f, l.tamanho, 0.5f)
-        assertEquals(81f, l.direita, 0.5f)
-        assertEquals(81f, l.baixo, 0.5f)
+        // Desde a 0.45, 72% do ícone, com o meio no mesmo lugar.
+        assertEquals(141f * 0.72f, l.tamanho, 0.5f)
+        assertEquals(81f + 141f * 0.14f, l.direita, 0.5f)
+        assertEquals(81f + 141f * 0.14f, l.baixo, 0.5f)
         // Sem o ícone (o JSON do script sem ele): o canto (47dp a 27dp).
         val semIcone = lerCookie("{\"x\":1,\"topo\":1,\"largura\":0,\"cadeado\":true,\"semCookie\":true}")!!
         assertTrue(semIcone.naPagina)
-        assertEquals(47f * d, lugarDoCadeado(semIcone, largura, altura, d).tamanho, 0.01f)
+        assertEquals(47f * 0.72f * d, lugarDoCadeado(semIcone, largura, altura, d).tamanho, 0.01f)
         // Puxar para baixo: bem mais para baixo que para os lados.
         assertTrue(ehParaBaixo(5f, 40f))
         assertFalse(ehParaBaixo(40f, 30f))
@@ -220,7 +223,8 @@ class Novidades044Test {
         // O script da página: sem mover o ícone, com a prancheta, o toque no alto e os botões sempre na página.
         val js = arquivo("src/main/assets/caixa/cookies.js", "app/src/main/assets/caixa/cookies.js").readText()
         assertFalse(js.contains("passarParaADireita"))
-        assertTrue(js.contains("BolaoCadeado.toque") && js.contains("PRANCHETA") && js.contains("semCookie") && js.contains("__bolaoDepois"))
+        // Desde a 0.45 sem a prancheta (o "Efetivar apostas" foi para o menu do app) e com o cadeado menor.
+        assertTrue(js.contains("BolaoCadeado.toque") && !js.contains("PRANCHETA") && js.contains("ESCALA = 0.72") && js.contains("semCookie") && js.contains("__bolaoDepois"))
         // A barra de cima: o recarregar na Loteria, a calculadora só nos Jogos, o cadeado que se abre ao sair pela barra.
         val raiz = arquivo("src/main/java/io/github/marcosfaria94/bolao/ui/AppRaiz.kt", "app/src/main/java/io/github/marcosfaria94/bolao/ui/AppRaiz.kt").readText()
         assertTrue(raiz.contains("RECARREGAR_A_PAGINA"))

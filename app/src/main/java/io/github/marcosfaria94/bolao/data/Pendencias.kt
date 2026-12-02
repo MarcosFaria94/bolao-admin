@@ -117,19 +117,8 @@ object Pendencias {
             )
         }
 
-        // Apostas em andamento (volante completo): falta registrar.
-        val rascunhos = Operacoes.rascunhos(e)
-        rascunhos.forEach { r ->
-            val criada = instante(r.criadaEm, fuso)
-            val jogo = r.modalidade.nome + if (r.concurso > 0) " · ${r.concurso}" else ""
-            lista += Pendencia(
-                "rascunho-${r.id}", Pendencia.Tipo.RASCUNHO,
-                "Registrar a aposta",
-                "$jogo: o volante está pronto, falta registrar.",
-                criada, criada.plusMinutes(MINUTOS_RASCUNHO), "aposta/${r.id}",
-                modalidade = r.modalidade, concurso = r.concurso,
-            )
-        }
+        // Os rascunhos não são mais pendência (desde a 0.45, pedido do usuário: "tire o registro de Rascunho das pendências"):
+        // eles ficam no botão "Rascunhos" do Painel de Jogos, perto dos jogos favoritos.
 
         // Apostas registradas que falta confirmar (desde a 0.36; até a 0.35, esperando o comprovante da Caixa).
         Operacoes.apostasSemComprovante(e).forEach { a ->
@@ -138,7 +127,7 @@ object Pendencias {
             lista += Pendencia(
                 "anexo-${a.id}", Pendencia.Tipo.ANEXO,
                 "Efetivar a aposta",
-                "Aposta ${nome(a)}: efetive na aba Loteria (\"Efetivar apostas\"); sem isso, ela não vale para o bolão.",
+                "Aposta ${nome(a)}: efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"); sem isso, ela não vale para o bolão.",
                 desde, desde.plusMinutes(MINUTOS_ANEXO), ABA_COMPROVANTES,
                 modalidade = a.modalidade, concurso = a.concurso,
             )
@@ -170,9 +159,9 @@ object Pendencias {
             )
         }
 
-        // Dia de aposta, pelo calendário da sessão (se não houver uma aposta em andamento, que já é
-        // pendência). Desde a 0.22 vale também no modo individual; sem dia definido, não há.
-        if (Calendario.ehDiaProgramado(hoje, e.parametros.dias) && !Operacoes.apostaFeitaEm(e, hoje) && rascunhos.isEmpty()) {
+        // Dia de aposta, pelo calendário da sessão. Desde a 0.22 vale também no modo individual; sem dia definido, não há. Até a
+        // 0.44 não aparecia com um rascunho (que já era pendência); desde a 0.45 os rascunhos não são pendência.
+        if (Calendario.ehDiaProgramado(hoje, e.parametros.dias) && !Operacoes.apostaFeitaEm(e, hoje)) {
             lista += Pendencia(
                 "aposta-$hoje", Pendencia.Tipo.APOSTA_DO_DIA,
                 "Fazer a aposta de hoje",

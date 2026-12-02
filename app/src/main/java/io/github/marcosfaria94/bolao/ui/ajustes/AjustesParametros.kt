@@ -82,6 +82,8 @@ const val PARAMETRO_MAIS_NUMEROS = "Apostas com mais números"
 const val PARAMETRO_TEIMOSINHA = "Teimosinha"
 /** Desde a 0.44 (pedido do usuário: "crie parâmetro que permita excluir rascunho automaticamente quando o concurso vira"). */
 const val PARAMETRO_EXCLUIR_RASCUNHOS = "Excluir rascunho quando o concurso vira"
+const val PARAMETRO_PERMITIR_RASCUNHOS = "Permitir rascunhos"
+const val PARAMETRO_EFETIVACAO_RAPIDA = "Efetivação rápida"
 const val PARAMETRO_STOP_LOSS = "Stop loss"
 const val PARAMETRO_SALDO = "Não jogar sem saldo"
 const val PARAMETRO_APORTE = "Aporte mensal"
@@ -115,7 +117,9 @@ object AjudaDosParametros {
     const val SEM_CONFIRMACAO = "Registra a aposta direto, sem a mensagem \"Deseja registrar aposta?\"."
     const val MAIS_NUMEROS = "Deixa marcar mais números que a aposta simples. O preço acompanha a quantidade."
     const val TEIMOSINHA = "Mostra no volante a opção de repetir a mesma aposta em vários concursos seguidos (menos nos concursos especiais)."
-    const val EXCLUIR_RASCUNHOS = "Quando o concurso de um rascunho é sorteado, o rascunho é excluído sozinho. Desligado (o padrão), ele passa para o próximo concurso."
+    const val EXCLUIR_RASCUNHOS = "Quando o concurso de um rascunho é sorteado, o rascunho é excluído sozinho (o padrão). Desligado, ele passa para o próximo concurso."
+    const val PERMITIR_RASCUNHOS = "O volante completo que você não registra fica guardado em Rascunhos ao sair da página (o padrão), e o volante abre vazio na próxima vez. Desligado, ele é descartado."
+    const val EFETIVACAO_RAPIDA = "O \"Efetivar apostas\" do menu da Loteria manda todas as apostas não efetivadas para o carrinho do site de uma vez, sem escolher e sem confirmar. Desligado, você escolhe as apostas antes (o padrão)."
     const val STOP_LOSS = "Um limite por mês: em número de apostas ou em dinheiro gasto. Passado o limite, o app não registra mais apostas até o mês virar. Sem limite é o padrão."
     const val SALDO = "Não deixa registrar a aposta que custa mais que o saldo do bolão. Desligado, a aposta é registrada mesmo com o saldo baixo (o padrão)."
     const val CALENDARIO = "Os dias do mês com aposta: a Home mostra a próxima aposta e, no dia, o \"Apostar\" pulsa. Sem dias marcados, fica \"Sem dia definido\"."
@@ -210,8 +214,19 @@ internal fun ParametrosDaSessao(estado: Estado) {
         Divisor()
         ChaveDoParametro(PARAMETRO_TEIMOSINHA, AjudaDosParametros.TEIMOSINHA, p.teimosinha) { v -> mudar { it.copy(teimosinha = v) } }
         Divisor()
-        ChaveDoParametro(PARAMETRO_EXCLUIR_RASCUNHOS, AjudaDosParametros.EXCLUIR_RASCUNHOS, p.excluirRascunhosVencidos) { v ->
-            mudar { it.copy(excluirRascunhosVencidos = v) }
+        // Os rascunhos (desde a 0.45): permitir e, permitidos, excluir os do concurso que passou.
+        ChaveDoParametro(PARAMETRO_PERMITIR_RASCUNHOS, AjudaDosParametros.PERMITIR_RASCUNHOS, p.permitirRascunhos) { v ->
+            mudar { it.copy(permitirRascunhos = v) }
+        }
+        Divisor()
+        if (p.permitirRascunhos) {
+            ChaveDoParametro(PARAMETRO_EXCLUIR_RASCUNHOS, AjudaDosParametros.EXCLUIR_RASCUNHOS, p.excluirRascunhosVencidos) { v ->
+                mudar { it.copy(excluirRascunhosVencidos = v) }
+            }
+            Divisor()
+        }
+        ChaveDoParametro(PARAMETRO_EFETIVACAO_RAPIDA, AjudaDosParametros.EFETIVACAO_RAPIDA, p.efetivacaoRapida) { v ->
+            mudar { it.copy(efetivacaoRapida = v) }
         }
         Divisor()
         LinhaDoParametro(PARAMETRO_STOP_LOSS, AjudaDosParametros.STOP_LOSS, aoTocar = { editandoStop = true }) {

@@ -880,6 +880,29 @@ object Operacoes {
         )
     }
 
+    /**
+     * O concurso fechou no site antes da efetivação (desde a 0.45, pedido do usuário: "avisar que os jogos não puderam ser
+     * feitos mas que uma cópia foi colocada nos Rascunhos para o próximo concurso; se o parâmetro rascunho estiver desabilitado
+     * os jogos serão perdidos"): as apostas [ids] (a [principal], a espelho e os concursos da teimosinha) saem do app, com o
+     * valor de volta ao saldo, e, com os rascunhos permitidos, uma cópia do jogo da [principal] fica nos Rascunhos, no
+     * concurso [seguinte]. Devolve o estado e a cópia (null = sem cópia: os rascunhos estão desligados).
+     */
+    fun concursoFechouNoSite(e: Estado, principal: Aposta, ids: Collection<String>, seguinte: Int, hoje: LocalDate, agora: Long): Pair<Estado, Aposta?> {
+        val semElas = descartarApostas(e, ids + principal.id)
+        if (!e.parametros.permitirRascunhos) return semElas to null
+        val concurso = if (seguinte > principal.concurso) seguinte else principal.concurso + 1
+        val antes = precoSimples(e, principal.modalidade, principal.concurso)
+        val depois = precoSimples(e, principal.modalidade, concurso)
+        val valor = if (principal.modalidade == Modalidade.FEDERAL || antes <= 0 || antes == depois) principal.valor else principal.valor * depois / antes
+        val copia = Aposta(
+            id = novoId(), numero = 0, modalidade = principal.modalidade, concurso = concurso, dataAposta = hoje, valor = valor,
+            eventual = principal.eventual, numeros = principal.numeros, trevos = principal.trevos, extra = principal.extra,
+            palpitesLoteca = principal.palpitesLoteca, bilheteFederal = principal.bilheteFederal, fracoesFederal = principal.fracoesFederal,
+            espelho = principal.espelho, teimosinha = principal.teimosinha.takeIf { it > 1 } ?: 0, criadaEm = agora,
+        )
+        return salvarRascunho(semElas, copia) to copia
+    }
+
     /** As apostas que falta efetivar e cuja efetivação falhou (as que mostram o "Confirmar"). */
     fun apostasComFalhaNaEfetivacao(e: Estado): List<Aposta> = apostasSemComprovante(e).filter { it.falhaNaEfetivacao != null }
 

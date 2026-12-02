@@ -255,8 +255,15 @@ class Indices(private val context: Context) {
         }
         // O próximo concurso é um especial (pela conta dos acumulados ou pela lista dos anunciados): o k1 e o k2 são
         // os da média dos últimos especiais (desde a 0.33; antes, nenhum).
+        // Desde a 0.45, só o especial da época de sempre (a Quina de São João, a Mega da Virada...) usa essa média: um especial
+        // fora dela (a Quina Friday, em novembro) fica sem o k1 e o k2 (até a 0.44 levava os da Quina de São João).
         val k = calculado?.let { k ->
-            if (k.especial || Especiais.doConcurso(m, k.numero) != null) comEstimativaDoEspecial(k.copy(especial = true), m) else k
+            val anunciado = Especiais.doConcurso(m, k.numero) != null
+            when {
+                anunciado || (k.especial && Especiais.daEpoca(m, u?.proximaData)) -> comEstimativaDoEspecial(k.copy(especial = true), m)
+                k.especial -> k.copy(k1 = null, k2 = null, k1PorFaixa = emptyMap())
+                else -> k
+            }
         }
         return Item(m, u, k, oddsDe(m), precoAjustes = precoAjustes, precoParametros = precoDosParametros(m))
     }
@@ -313,7 +320,7 @@ class Indices(private val context: Context) {
             if (anunciados.any { it.modalidade == m && it.concurso == n }) return@mapNotNull null
             val dia = item.ultimo?.proximaData
             AvisosDeEspeciais.Alvo(
-                m, Especiais.nomeDoEspecial(m) ?: "Concurso especial da ${m.nome}", n, dia,
+                m, Especiais.nome(m, n, dia), n, dia,
                 dia?.let { AgendaDaCaixa.horaDoSorteio(m, it) }, item.ultimo?.premioEstimadoProximo, item.k1,
                 destino = "modalidade/${m.name}",
             )

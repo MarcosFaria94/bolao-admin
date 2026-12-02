@@ -18,12 +18,16 @@
 // - o toque na página diz ao app se ela está no alto (window.BolaoCadeado.toque(noTopo)): só assim puxar para baixo abre
 //   o Painel de Jogos.
 //
+// Desde a 0.45 (pedido do usuário: "extinga o botão de Efetivar aposta... diminua o botão do cadeado"): o "Efetivar apostas"
+// saiu da página (fica no menu do app, que abre pela alça "<" no meio da tela) e o cadeado tem 72% do diâmetro do ícone dos
+// cookies, com o meio no mesmo lugar de antes.
+//
 // window.__bolaoCookie = JSON {x, topo, largura, altura, direita, cor, opacidade, cadeado} (frações da tela; cor
 // "rgb(...)"; cadeado = os botões estão na página) ou, sem o ícone, {x: 1, topo: 1, largura: 0, cadeado, semCookie: true}.
 (function () {
   if (window.__bolaoCookies) { window.__bolaoCookies(); return 'ok'; }
   var NOMES = /cookie|lgpd|consent|privac|onetrust|ot-sdk|ot-floating|cookiebot|usercentrics|didomi|termly|iubenda|klaro|cmplz|cky-|cc-revoke|cc-btn|adopt/i;
-  var CADEADO = 'bolao-cadeado', EFETIVAR = 'bolao-efetivar', VAO = 8;
+  var CADEADO = 'bolao-cadeado', EFETIVAR = 'bolao-efetivar', VAO = 8, ESCALA = 0.72;
   // Sem o ícone dos cookies: o que se viu no site da Caixa (47 px, a 27 px da borda e de baixo, azul-claro).
   var TAMANHO = 47, MARGEM = 27, COR = 'rgb(138, 172, 209)';
   var achado = null;
@@ -200,23 +204,25 @@
     if (el && el.isConnected) {
       var d = desenhoDoIcone(el), r = d.getBoundingClientRect(), cs = estilo(d);
       if (cs && r.width > 0 && r.height > 0) {
-        var tam = Math.round(Math.max(r.width, r.height));
+        var tam = Math.round(Math.max(r.width, r.height) * ESCALA);
         var cor = corDoIcone(d);
         var direita = r.left + r.width / 2 >= W / 2;
         var comFundo = !transparente(cs.backgroundColor);
         var raio = comFundo ? [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius] : ['50%', '50%', '50%', '50%'];
         return {
-          esquerda: direita ? r.left - tam - VAO : W - r.left - tam,
+          // Do outro lado, com o meio no espelho do meio do ícone; com o ícone à direita, logo à esquerda dele.
+          esquerda: direita ? r.left - tam - VAO : W - (r.left + r.width / 2) - tam / 2,
           topo: r.top + r.height / 2 - tam / 2,
           tam: tam, raio: raio, cor: cor || COR, opacidade: cor ? opacidade(d) : 1, sombra: cor ? sombra(d, el) : 'none',
           direita: direita, r: r, corLida: cor, d: d
         };
       }
     }
-    return { esquerda: W - MARGEM - TAMANHO, topo: H - MARGEM - TAMANHO, tam: TAMANHO, raio: ['50%', '50%', '50%', '50%'], cor: COR, opacidade: 1, sombra: 'none' };
+    var t = Math.round(TAMANHO * ESCALA);
+    return { esquerda: W - MARGEM - TAMANHO / 2 - t / 2, topo: H - MARGEM - TAMANHO / 2 - t / 2, tam: t, raio: ['50%', '50%', '50%', '50%'], cor: COR, opacidade: 1, sombra: 'none' };
   }
 
-  // Põe o cadeado e, logo acima, o "Efetivar apostas" (sempre, desde a 0.44).
+  // Põe o cadeado (sempre, desde a 0.44; o "Efetivar apostas" que ficava em cima saiu na 0.45).
   function largura() { var c = document.documentElement.clientWidth; return c > 0 && c <= window.innerWidth ? c : window.innerWidth; }
   function desenhar(el) {
     var W = largura(), H = window.innerHeight || document.documentElement.clientHeight;
@@ -238,91 +244,12 @@
     for (var k in props) s.setProperty(k, props[k], 'important');
     var chave = tinta + '|' + g.tam;
     if (c.getAttribute('data-chave') !== chave || !c.firstChild) { c.setAttribute('data-chave', chave); c.setAttribute('data-tinta', tinta); icone(c); }
-    // O "Efetivar apostas" (desde a 0.42) logo acima do cadeado (sem lugar em cima, ao lado), igual a ele.
-    var topoE = topo - g.tam - VAO, esquerdaE = esquerda;
-    if (topoE < 4) { topoE = topo; esquerdaE = esquerda - g.tam - VAO; }
-    try { colocarEfetivar(props, esquerdaE, topoE, g.tam, g.tam, tinta); } catch (e) {}
+    // O botão da prancheta de antes (0.42 a 0.44), se ainda estiver na página, sai.
+    var velho = document.getElementById(EFETIVAR);
+    if (velho && velho.parentNode) velho.parentNode.removeChild(velho);
     return g;
   }
 
-  // ---------- o "Efetivar apostas" (desde a 0.42) ----------
-  // Pedido do usuário (0.42): "um botão com transparência igual à dos cookies e do cadeado, porém chama atenção se houver
-  // pelo menos 1 aposta para efetivar". Com apostas esperando, o número num selo vermelho e um anel dourado que pulsa
-  // ficam por cima. Desde a 0.44 o desenho é uma prancheta com o visto (era um carrinho). Tocar chama o app
-  // (window.BolaoCadeado.efetivar()); o app avisa quantas esperam com window.__bolaoEfetivarEstado(n).
-  var PRANCHETA = '<path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/>' +
-    '<path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"/><path d="M9 14l2 2l4 -4"/>';
-  function pendentes() {
-    if (typeof window.__bolaoEfetivarN === 'number') return window.__bolaoEfetivarN;
-    try { return Number(window.BolaoCadeado.pendentes()) || 0; } catch (e) { return 0; }
-  }
-  function estiloDoEfetivar() {
-    if (document.getElementById('bolao-efetivar-estilo')) return;
-    var st = document.createElement('style');
-    st.id = 'bolao-efetivar-estilo';
-    st.textContent = '@keyframes bolaoPulsa{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.35);opacity:0}}' +
-      '#bolao-efetivar>.bolao-disco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}' +
-      '#bolao-efetivar>.bolao-anel,#bolao-efetivar>.bolao-borda{position:absolute;inset:0;border-radius:inherit;border:2px solid #F2B630;pointer-events:none;box-sizing:border-box}' +
-      '#bolao-efetivar>.bolao-anel{animation:bolaoPulsa 1.1s linear infinite}' +
-      '#bolao-efetivar>.bolao-selo{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;' +
-      'border-radius:10px;background:#E53935;color:#fff;font:700 12px/17px sans-serif;text-align:center;border:1.5px solid #fff;pointer-events:none}';
-    (document.head || document.documentElement).appendChild(st);
-  }
-  function efetivar() {
-    var c = document.getElementById(EFETIVAR);
-    if (c) return c;
-    estiloDoEfetivar();
-    c = document.createElement('div');
-    c.id = EFETIVAR;
-    c.setAttribute('role', 'button');
-    c.setAttribute('data-bolao', 'efetivar');
-    var tocar = function (ev) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (ev.type !== 'click') return;
-      try { window.BolaoCadeado.efetivar(); } catch (e) {}
-    };
-    c.addEventListener('click', tocar, true);
-    c.addEventListener('mousedown', tocar, true);
-    c.addEventListener('touchstart', function (ev) { ev.stopPropagation(); }, { capture: true, passive: true });
-    (document.body || document.documentElement).appendChild(c);
-    return c;
-  }
-  // Põe o botão em ([esquerda], [topo]), do tamanho do cadeado, com o disco copiado do cadeado ([props]).
-  function colocarEfetivar(props, esquerda, topo, largura, altura, tinta) {
-    estiloDoEfetivar();
-    var c = efetivar(), n = pendentes();
-    var fora = {
-      position: 'fixed', left: esquerda + 'px', top: topo + 'px', right: 'auto', bottom: 'auto', width: largura + 'px', height: altura + 'px',
-      margin: '0', padding: '0', 'box-sizing': 'border-box', 'border-top-left-radius': props['border-top-left-radius'],
-      'border-top-right-radius': props['border-top-right-radius'], 'border-bottom-left-radius': props['border-bottom-left-radius'],
-      'border-bottom-right-radius': props['border-bottom-right-radius'], background: 'transparent', opacity: '1', cursor: 'pointer',
-      'z-index': '2147483647', transform: 'none', 'touch-action': 'manipulation', '-webkit-tap-highlight-color': 'transparent',
-      visibility: 'visible', 'pointer-events': 'auto', display: 'block'
-    };
-    for (var k in fora) c.style.setProperty(k, fora[k], 'important');
-    var chave = n + '|' + tinta + '|' + Math.round(largura);
-    if (c.getAttribute('data-chave') !== chave || !c.querySelector('.bolao-disco')) {
-      c.setAttribute('data-chave', chave);
-      c.setAttribute('aria-label', n > 0 ? 'Efetivar apostas: ' + n + ' para efetivar' : 'Efetivar apostas');
-      var tam = Math.round(Math.min(largura, altura) * 0.5) || 22;
-      c.innerHTML = (n > 0 ? '<div class="bolao-anel"></div>' : '') +
-        '<div class="bolao-disco"><svg xmlns="http://www.w3.org/2000/svg" width="' + tam + '" height="' + tam + '" viewBox="0 0 24 24" fill="none" ' +
-        'stroke="' + tinta + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;display:block">' +
-        PRANCHETA + '</svg></div>' + (n > 0 ? '<div class="bolao-borda"></div><div class="bolao-selo">' + (n > 99 ? '99+' : n) + '</div>' : '');
-    }
-    var d = c.querySelector('.bolao-disco');
-    if (d) {
-      ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius', 'background-color',
-        'background-image', 'border', 'box-shadow', 'opacity'].forEach(function (p) { d.style.setProperty(p, props[p], 'important'); });
-    }
-  }
-  window.__bolaoEfetivarEstado = function (n) {
-    window.__bolaoEfetivarN = Number(n) || 0;
-    var c = document.getElementById(EFETIVAR);
-    if (c) c.removeAttribute('data-chave');
-    try { desenhar(achado); } catch (e) {}
-    return 'ok';
-  };
   window.__bolaoCadeadoEstado = function (a) {
     window.__bolaoCadeadoAberto = !!a;
     var c = document.getElementById(CADEADO);

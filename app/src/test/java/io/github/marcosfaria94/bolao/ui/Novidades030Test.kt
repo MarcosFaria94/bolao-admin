@@ -125,8 +125,8 @@ class Novidades030Test {
 
     @Test
     fun textosDoPainel() {
-        // Desde a 0.44, "Rascunhos" (era "Apostas não registradas").
-        assertEquals("Rascunhos", TipoDoResumo.REGISTRAR.rotulo)
+        // Desde a 0.45 os rascunhos não são mais pendência ("Rascunhos" na 0.44; "Apostas não registradas" antes).
+        assertTrue(TipoDoResumo.entries.none { it.rotulo == "Rascunhos" })
         assertEquals("1 aposta", textoDasApostas(1))
         assertEquals("3 apostas", textoDasApostas(3))
     }

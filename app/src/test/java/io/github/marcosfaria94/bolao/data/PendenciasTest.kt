@@ -54,17 +54,10 @@ class PendenciasTest {
         val criada = LocalDateTime.of(2026, 10, 19, 10, 0)
         val r = Aposta("r", 0, Modalidade.MEGA_SENA, 1, LocalDate.of(2026, 10, 19), valor = 600, criadaEm = ms(criada))
         var e = Operacoes.salvarRascunho(Operacoes.registrarAporteMensal(base, LocalDate.of(2026, 10, 1), 0), r)
-        val p = Pendencias.de(e, criada.plusMinutes(5), fuso).single { it.chave == "rascunho-r" }
-        assertEquals("Registrar a aposta", p.titulo)
-        assertEquals("aposta/r", p.destino)
-        // A lista mostra a bola da modalidade (sigla e concurso).
-        assertEquals(Modalidade.MEGA_SENA, p.modalidade)
-        assertEquals(1, p.concurso)
-        // O rascunho já é a pendência do dia: não aparece "Fazer a aposta de hoje".
-        assertTrue(chaves(e, criada.plusMinutes(5)).none { it.startsWith("aposta-") })
-        // O aviso no celular espera uma hora.
-        assertTrue(Pendencias.paraAvisar(listOf(p), criada.plusMinutes(30), emptySet()).isEmpty())
-        assertEquals(1, Pendencias.paraAvisar(listOf(p), criada.plusMinutes(61), emptySet()).size)
+        // Desde a 0.45 o rascunho não é pendência (nem aviso no celular): fica no atalho "Rascunhos" do Painel. Até a 0.44,
+        // "Registrar a aposta", com o aviso depois de uma hora.
+        assertTrue(chaves(e, criada.plusMinutes(5)).none { it.startsWith("rascunho-") })
+        assertTrue(chaves(e, criada.plusMinutes(61)).none { it.startsWith("rascunho-") })
 
         // Registrada sem o comprovante da Caixa: sai o rascunho e entra "Anexar o comprovante" (aba Comprovantes).
         e = Operacoes.registrarAposta(e, "r", LocalDate.of(2026, 10, 19), ms(criada.plusMinutes(20)))

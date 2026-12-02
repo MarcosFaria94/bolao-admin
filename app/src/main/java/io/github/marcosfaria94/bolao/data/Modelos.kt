@@ -4,6 +4,7 @@ import io.github.marcosfaria94.bolao.domain.Calendario
 import io.github.marcosfaria94.bolao.domain.FaixaPremio
 import io.github.marcosfaria94.bolao.domain.Modalidade
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
@@ -81,10 +82,22 @@ data class Parametros(
     val avisarPremio: Boolean = false,
     val premioMinimo: Long = PREMIO_MINIMO_PADRAO,
     /**
-     * Excluir sozinho o rascunho quando o concurso dele vira (desde a 0.44, pedido do usuário; desligado por padrão: o
-     * rascunho passa para o próximo concurso, como antes).
+     * Excluir sozinho o rascunho quando o concurso dele vira (desde a 0.44, pedido do usuário). Desde a 0.45 ligado por padrão
+     * (pedido do usuário: "colocar Excluir rascunho quando concurso vira predefinido como SIM"); o nome guardado mudou para a
+     * escolha de antes (desligado, o padrão da 0.44) não valer mais. Desligado, o rascunho passa para o próximo concurso.
      */
-    val excluirRascunhosVencidos: Boolean = false,
+    @SerialName("excluirRascunhosDoConcursoPassado")
+    val excluirRascunhosVencidos: Boolean = true,
+    /**
+     * Permitir rascunhos (desde a 0.45, pedido do usuário; ligado por padrão): o volante completo que não é registrado fica
+     * guardado em Rascunhos ao sair da página. Desligado, ele é descartado (os rascunhos que já existem continuam).
+     */
+    val permitirRascunhos: Boolean = true,
+    /**
+     * Efetivação rápida (desde a 0.45, pedido do usuário; desligada por padrão): o "Efetivar apostas" do menu da Loteria manda
+     * todas as apostas não efetivadas para o carrinho do site de uma vez, sem escolher e sem confirmar.
+     */
+    val efetivacaoRapida: Boolean = false,
 ) {
     companion object {
         /** O k1 do aviso quando ele é ligado pela primeira vez. */

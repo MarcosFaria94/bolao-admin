@@ -78,6 +78,9 @@ import io.github.marcosfaria94.bolao.domain.Efetivacao.Situacao
 import io.github.marcosfaria94.bolao.bolao
 import io.github.marcosfaria94.bolao.data.Operacoes
 import io.github.marcosfaria94.bolao.ui.comum.Icones
+import io.github.marcosfaria94.bolao.ui.painel.MarcarEFiltrar
+import io.github.marcosfaria94.bolao.ui.painel.RodapeDaSelecao
+import io.github.marcosfaria94.bolao.ui.painel.contadorDeApostas
 import io.github.marcosfaria94.bolao.ui.comum.SeloModalidade
 import io.github.marcosfaria94.bolao.ui.comum.confirmarApostas
 import androidx.compose.ui.platform.LocalContext
@@ -86,98 +89,34 @@ import io.github.marcosfaria94.bolao.ui.tema.Dourado
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/** O nome do botão flutuante e o título da área (desde a 0.42; até a 0.41, o "Transcrever em lote" da barra de cima). */
+/**
+ * O título da área e, desde a 0.45, o item do menu do app na Loteria ([MenuDaLoteria]); da 0.42 à 0.44, o botão flutuante da
+ * prancheta na página (até a 0.41, o "Transcrever em lote" da barra de cima).
+ */
 const val EFETIVAR_APOSTAS = "Efetivar apostas"
 
-/** O nome do botão flutuante para quem não vê a tela (e os testes): "Efetivar apostas: 3 para efetivar". */
-fun nomeDoBotaoDeEfetivar(pendentes: Int): String = when (pendentes) {
-    0 -> "$EFETIVAR_APOSTAS: nenhuma para efetivar"
-    1 -> "$EFETIVAR_APOSTAS: 1 para efetivar"
-    else -> "$EFETIVAR_APOSTAS: $pendentes para efetivar"
-}
+/** O botão da área (desde a 0.45, pedido do usuário: só o verbo, com o contador ao lado; até a 0.44, "Efetivar 3 apostas · R$ 7,50"). */
+const val EFETIVAR = "Efetivar"
+
+/** A chave que marca e desmarca todas (desde a 0.45; até a 0.44, os botões "Tudo" e "Nenhuma"). */
+const val MARCAR_TODAS = "Todas"
 
 const val FECHAR_EFETIVAR = "Fechar a área de efetivar"
 const val VERIFICAR_SESSAO = "Verificar a sessão de novo"
 const val ENTRAR_NO_SITE = "Entrar no site"
-const val MARCAR_TUDO = "Tudo"
-const val MARCAR_NENHUMA = "Nenhuma"
 
 /** O nome da caixa de marcar de cada aposta: "Marcar Aposta Nº3 (Mega-Sena 2950)". */
 fun nomeDaMarca(l: Efetivacao.Linha): String = "Marcar ${l.item.titulo} (${l.modalidade.nome} ${l.concurso})"
 
 /**
- * O botão "Efetivar apostas" do app (desde a 0.42), para quando o script não pôs o da própria página (o ícone dos cookies não
- * apareceu): do tamanho, da cor e da transparência do cadeado ([corDoCadeado]), logo acima dele. Com uma aposta ou mais por
- * efetivar ele chama atenção: o número num selo vermelho e um anel dourado que pulsa em volta.
- */
-@Composable
-fun BoxScope.BotaoDeEfetivar(navegador: NavegadorDaCaixa, medida: MedidaDaPagina, pendentes: Int) {
-    val densidade = LocalDensity.current
-    val c = navegador.cookie
-    if (c?.naPagina == true) return
-    val lugar = lugarDoCadeado(c, medida.largura.toFloat(), medida.altura.toFloat(), densidade.density)
-    val fundo = corDoCadeado(c)
-    val chama = pendentes > 0
-    val pulso = rememberInfiniteTransition(label = "efetivar")
-    val escala by pulso.animateFloat(1f, 1.35f, infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart), label = "anel")
-    val alfa by pulso.animateFloat(0.85f, 0f, infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart), label = "alfa")
-    with(densidade) {
-        val tamanho = lugar.tamanho.toDp()
-        Box(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = lugar.direita.toDp(), bottom = (lugar.baixo + lugar.tamanho).toDp() + VAO_DOS_BOTOES)
-                .size(tamanho),
-        ) {
-            if (chama) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .scale(escala)
-                        .border(2.dp, Dourado.copy(alpha = alfa), CircleShape),
-                )
-            }
-            Surface(
-                onClick = { navegador.pedirEfetivar = true },
-                shape = CircleShape,
-                color = fundo,
-                contentColor = corDoIconeDoCadeado(fundo),
-                border = if (chama) BorderStroke(2.dp, Dourado) else null,
-                modifier = Modifier.fillMaxSize().semantics { contentDescription = nomeDoBotaoDeEfetivar(pendentes) },
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icones.Prancheta, contentDescription = null, modifier = Modifier.size(tamanho * 0.5f))
-                }
-            }
-            if (chama) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 6.dp, y = (-6).dp)
-                        .heightIn(min = 20.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFFE53935))
-                        .border(1.5.dp, Color.White, RoundedCornerShape(10.dp))
-                        .padding(horizontal = 6.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(if (pendentes > 99) "99+" else "$pendentes", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
-}
-
-/** O espaço entre o cadeado e o botão de efetivar (o mesmo do cadeado e o ícone dos cookies, no script). */
-private val VAO_DOS_BOTOES = 8.dp
-
-/**
  * A área "Efetivar apostas" (desde a 0.42): a tela inteira por cima da Caixa.
  * - **Em cima**, a sessão do site (verificada ao abrir; com a conta fechada, o "Entrar no site" fecha a área para entrar);
  * - **o meio**, as apostas que esperam o site, separadas por modalidade e concurso, cada uma com a caixa de marcar e a
- *   situação (não efetivada, na fila, indo, no carrinho, não foi). As não efetivadas vêm marcadas ("Tudo"); as do carrinho
- *   podem ser marcadas de novo (para quando saíram do carrinho do site);
- * - **embaixo**, o "Efetivar N apostas" (antes de tudo o app confere a sessão de novo).
+ *   situação (não efetivada, na fila, indo, no carrinho, não foi). As não efetivadas vêm marcadas; as do carrinho
+ *   podem ser marcadas de novo (para quando saíram do carrinho do site). Desde a 0.45, no alto, a chave "Todas" e o filtro
+ *   das modalidades (como nos Rascunhos);
+ * - **embaixo**, quantas estão marcadas e o preço, e o "Efetivar" (antes de tudo o app confere a sessão de novo). Desde a 0.45
+ *   a área abre pelo menu do app ("Efetivar apostas") e, com o parâmetro "Efetivação rápida", já começa com todas.
  * Durante o lote a área não fecha (o site está sendo usado) e a situação de cada aposta muda na hora.
  */
 @Composable
@@ -187,8 +126,9 @@ fun AreaDeEfetivar(estado: Estado, navegador: NavegadorDaCaixa, aoFechar: () -> 
     // O fim do último lote (desde a 0.44): quantas foram (e já ficaram confirmadas) e quantas não foram.
     var fim by remember { mutableStateOf<FimDoLote?>(null) }
     val lista = remember(estado) { Efetivacao.lista(estado, LocalDate.now()) }
-    val grupos = remember(lista) { Efetivacao.grupos(lista) }
     var escolhidas by remember { mutableStateOf(Efetivacao.preSelecionadas(lista, navegador.transcritas, navegador.situacoes)) }
+    // O filtro das modalidades (desde a 0.45, como nos Rascunhos): null = todas.
+    var filtro by remember { mutableStateOf<io.github.marcosfaria94.bolao.domain.Modalidade?>(null) }
     var rodou by remember { mutableStateOf(false) }
     val rodando = navegador.efetivando
     LaunchedEffect(Unit) { navegador.verificarSessao() }
@@ -198,6 +138,26 @@ fun AreaDeEfetivar(estado: Estado, navegador: NavegadorDaCaixa, aoFechar: () -> 
     }
     fun situacao(l: Efetivacao.Linha) = Efetivacao.situacao(l, navegador.transcritas, navegador.situacoes)
     val naoNoCarrinho = lista.filter { situacao(it) != Situacao.NoCarrinho }.map { it.chave }.toSet()
+    val visiveis = if (filtro == null) lista else lista.filter { it.modalidade == filtro }
+    val modalidades = lista.map { it.modalidade }.distinct().sortedBy { it.ordinal }
+    val marcadas = visiveis.filter { it.chave in escolhidas }
+    fun comecar(linhas: List<Efetivacao.Linha>) {
+        if (linhas.isEmpty() || navegador.efetivando) return
+        rodou = true
+        fim = null
+        escopo.launch {
+            navegador.efetivar(linhas)
+            fim = depoisDoLote(ctx, linhas, navegador)
+        }
+    }
+    // A "Efetivação rápida" (desde a 0.45, pedido do usuário: "bota todos jogos do carrinho de uma vez ao apertar o botão, sem
+    // precisar selecionar e confirmar"): a área abre já mandando todas as que não estão no carrinho.
+    LaunchedEffect(Unit) {
+        if (navegador.efetivarJa) {
+            navegador.efetivarJa = false
+            comecar(lista.filter { it.chave in naoNoCarrinho })
+        }
+    }
 
     Dialog(
         onDismissRequest = { if (!rodando) aoFechar() },
@@ -221,21 +181,23 @@ fun AreaDeEfetivar(estado: Estado, navegador: NavegadorDaCaixa, aoFechar: () -> 
                         Text("Nenhuma aposta esperando o site.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        FilterChip(
-                            selected = escolhidas == naoNoCarrinho && naoNoCarrinho.isNotEmpty(),
-                            onClick = { escolhidas = naoNoCarrinho },
-                            enabled = !rodando,
-                            label = { Text(MARCAR_TUDO) },
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        FilterChip(selected = escolhidas.isEmpty(), onClick = { escolhidas = emptySet() }, enabled = !rodando, label = { Text(MARCAR_NENHUMA) })
-                        Spacer(Modifier.weight(1f))
-                        Text(Efetivacao.resumo(lista, escolhidas), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    // Desde a 0.45 (pedido do usuário, "aplique essa mesma lógica em telas análogas"): a chave "Todas" e o filtro
+                    // das modalidades no alto; o contador foi para o rodapé, ao lado do botão.
+                    MarcarEFiltrar(
+                        todos = visiveis.isNotEmpty() && visiveis.all { it.chave in escolhidas },
+                        rotuloDaChave = MARCAR_TODAS,
+                        habilitado = !rodando && visiveis.isNotEmpty(),
+                        aoMarcarTodos = { sim ->
+                            val chaves = visiveis.map { it.chave }.toSet()
+                            escolhidas = if (sim) escolhidas + chaves else escolhidas - chaves
+                        },
+                        modalidades = modalidades,
+                        filtro = filtro,
+                        aoFiltrar = { filtro = it },
+                    )
                     if (rodou && !rodando) fim?.let { ResumoDoLote(it) }
                     LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
-                        grupos.forEach { g ->
+                        Efetivacao.grupos(visiveis).forEach { g ->
                             item(key = "g:${g.modalidade}:${g.concurso}:${g.especial}") { CabecalhoDoGrupo(g) }
                             g.linhas.forEach { l ->
                                 item(key = l.chave) {
@@ -252,46 +214,35 @@ fun AreaDeEfetivar(estado: Estado, navegador: NavegadorDaCaixa, aoFechar: () -> 
                     }
                 }
                 HorizontalDivider()
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                    if (!estado.individual) {
-                        Text(
-                            TEXTO_DO_PAGAMENTO,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp),
-                        )
-                    }
-                    val marcadas = lista.filter { it.chave in escolhidas }
-                    val fechada = navegador.sessao == Efetivacao.Sessao.DESLOGADA
+                val fechada = navegador.sessao == Efetivacao.Sessao.DESLOGADA
+                val feitas = lista.count { navegador.situacoes[it.chave].let { s -> s != null && s != Situacao.NaFila && s != Situacao.Indo } && it.chave in escolhidas }
+                RodapeDaSelecao(
+                    quantos = if (rodando) "Efetivando ${(feitas + 1).coerceAtMost(marcadas.size.coerceAtLeast(1))} de ${marcadas.size.coerceAtLeast(1)}…" else contadorDeApostas(marcadas.size),
+                    valor = Dinheiro.rs(marcadas.sumOf { it.valor }),
+                    emCima = if (estado.individual) null else {
+                        {
+                            Text(
+                                TEXTO_DO_PAGAMENTO,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                            )
+                        }
+                    },
+                ) {
                     Button(
-                        onClick = {
-                            rodou = true
-                            fim = null
-                            escopo.launch {
-                                navegador.efetivar(marcadas)
-                                fim = depoisDoLote(ctx, marcadas, navegador)
-                            }
-                        },
+                        onClick = { comecar(marcadas) },
                         enabled = marcadas.isNotEmpty() && !rodando && !fechada && navegador.sessao != Efetivacao.Sessao.VERIFICANDO,
                         colors = ButtonDefaults.buttonColors(containerColor = AzulMarinho, contentColor = Dourado),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                        contentPadding = PaddingValues(horizontal = 18.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         if (rodando) {
                             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Dourado)
-                            Spacer(Modifier.width(10.dp))
-                            val feitas = lista.count { navegador.situacoes[it.chave].let { s -> s != null && s != Situacao.NaFila && s != Situacao.Indo } && it.chave in escolhidas }
-                            Text("Efetivando ${feitas + 1} de ${marcadas.size}…", fontWeight = FontWeight.Bold)
                         } else {
                             Icon(Icones.Prancheta, null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(
-                                when {
-                                    fechada -> "Entre na sua conta para efetivar"
-                                    marcadas.isEmpty() -> "Marque as apostas"
-                                    else -> Efetivacao.textoDoBotao(marcadas.size) + " · " + Dinheiro.rs(marcadas.sumOf { it.valor })
-                                },
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Text(if (fechada) ENTRAR_NO_SITE else EFETIVAR, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     }
                 }
@@ -336,8 +287,12 @@ private fun FaixaDaSessao(s: Efetivacao.Sessao, rodando: Boolean, aoVerificar: (
     }
 }
 
-/** O fim de um lote (desde a 0.44): quantas apostas foram para o carrinho, quantas delas o app confirmou e quantas não foram. */
-data class FimDoLote(val foram: Int, val confirmadas: Int, val falharam: Int)
+/**
+ * O fim de um lote (desde a 0.44): quantas apostas foram para o carrinho, quantas delas o app confirmou e quantas não foram.
+ * Desde a 0.45: quantas não puderam ser feitas porque o concurso já tinha fechado no site ([fechadas]) e quantas dessas
+ * ganharam a cópia nos Rascunhos ([copiadas]; 0 com os rascunhos desligados: elas foram perdidas).
+ */
+data class FimDoLote(val foram: Int, val confirmadas: Int, val falharam: Int, val fechadas: Int = 0, val copiadas: Int = 0)
 
 /**
  * Depois do lote (desde a 0.44, pedido do usuário: "extinga o botão Confirmar aposta, ele só passa a aparecer se a
@@ -348,13 +303,29 @@ data class FimDoLote(val foram: Int, val confirmadas: Int, val falharam: Int)
  */
 private suspend fun depoisDoLote(ctx: android.content.Context, marcadas: List<Efetivacao.Linha>, navegador: NavegadorDaCaixa): FimDoLote {
     val repo = ctx.bolao.repo
+    // O concurso fechou no site (desde a 0.45): essas apostas saem do app e a cópia do jogo vai para os Rascunhos.
+    val fechadas = marcadas.filter { (navegador.situacoes[it.chave] as? Situacao.Falhou)?.proximoConcurso?.let { n -> n > 0 } == true }
     val foram = marcadas.filter { navegador.situacoes[it.chave] == Situacao.NoCarrinho }.flatMap { it.item.ids }
-    val falhas = marcadas.mapNotNull { l -> (navegador.situacoes[l.chave] as? Situacao.Falhou)?.let { l to it.mensagem } }
+    val falhas = (marcadas - fechadas.toSet()).mapNotNull { l -> (navegador.situacoes[l.chave] as? Situacao.Falhou)?.let { l to it.mensagem } }
         .flatMap { (l, msg) -> l.item.ids.map { it to msg } }.toMap()
     val foramLinhas = marcadas.count { navegador.situacoes[it.chave] == Situacao.NoCarrinho }
-    val falharamLinhas = marcadas.count { navegador.situacoes[it.chave].let { s -> s is Situacao.Falhou || s == Situacao.NaoEnviada } }
+    val falharamLinhas = (marcadas - fechadas.toSet()).count { navegador.situacoes[it.chave].let { s -> s is Situacao.Falhou || s == Situacao.NaoEnviada } }
     var confirmadas = 0
+    var copiadas = 0
     runCatching { repo.atualizar { Operacoes.guardarEfetivacao(it, falhas, foram) } }
+    if (fechadas.isNotEmpty()) {
+        runCatching {
+            repo.atualizar { e ->
+                fechadas.fold(e) { x, l ->
+                    val seguinte = (navegador.situacoes[l.chave] as? Situacao.Falhou)?.proximoConcurso ?: 0
+                    val (y, copia) = Operacoes.concursoFechouNoSite(x, l.item.aposta, l.item.ids, seguinte, LocalDate.now(), System.currentTimeMillis())
+                    if (copia != null) copiadas++
+                    y
+                }
+            }
+        }
+        fechadas.forEach { navegador.situacoes.remove(it.chave) }
+    }
     if (foram.isNotEmpty()) {
         try {
             confirmadas = confirmarApostas(ctx, foram, repo)
@@ -363,7 +334,7 @@ private suspend fun depoisDoLote(ctx: android.content.Context, marcadas: List<Ef
             runCatching { repo.atualizar { Operacoes.guardarEfetivacao(it, foram.associateWith { porque }, emptyList()) } }
         }
     }
-    return FimDoLote(foramLinhas, confirmadas, falharamLinhas)
+    return FimDoLote(foramLinhas, confirmadas, falharamLinhas, fechadas.size, copiadas)
 }
 
 /** O lembrete do rodapé da área (desde a 0.44; até a 0.43, "Depois de pagar, confirme aqui na faixa do carrinho"). */
@@ -371,7 +342,8 @@ const val TEXTO_DO_PAGAMENTO = "O pagamento continua no site. A aposta que entra
 
 /** O resumo do fim do lote: "2 no carrinho (confirmadas no app) · 1 não foi: continua marcada para tentar de novo." */
 fun textoDoFimDoLote(f: FimDoLote): String? {
-    if (f.foram == 0 && f.falharam == 0) return null
+    val fechadas = textoDasFechadas(f.fechadas, f.copiadas)
+    if (f.foram == 0 && f.falharam == 0) return fechadas
     val partes = listOfNotNull(
         f.foram.takeIf { it > 0 }?.let { n ->
             "$n no carrinho" + when {
@@ -387,7 +359,24 @@ fun textoDoFimDoLote(f: FimDoLote): String? {
         f.falharam > 1 -> ": continuam marcadas para tentar de novo."
         else -> "."
     }
-    return partes.joinToString(" · ") + fimDaFrase
+    return partes.joinToString(" · ") + fimDaFrase + (fechadas?.let { " $it" } ?: "")
+}
+
+/**
+ * As apostas que não puderam ser feitas porque o concurso já tinha fechado no site (desde a 0.45, pedido do usuário):
+ * "1 aposta não pôde ser feita: o concurso já fechou no site. Uma cópia foi para os Rascunhos, no próximo concurso, e o
+ * valor voltou ao saldo." Com os rascunhos desligados ([copiadas] = 0), "...e ela foi perdida". null = nenhuma.
+ */
+fun textoDasFechadas(fechadas: Int, copiadas: Int): String? {
+    if (fechadas <= 0) return null
+    val uma = fechadas == 1
+    val comeco = if (uma) "1 aposta não pôde ser feita: o concurso já fechou no site." else "$fechadas apostas não puderam ser feitas: o concurso já fechou no site."
+    val fim = when {
+        copiadas <= 0 -> if (uma) " Com os rascunhos desligados, ela foi perdida; o valor voltou ao saldo." else " Com os rascunhos desligados, elas foram perdidas; o valor voltou ao saldo."
+        uma -> " Uma cópia foi para os Rascunhos, no próximo concurso, e o valor voltou ao saldo."
+        else -> " As cópias foram para os Rascunhos, no próximo concurso, e o valor voltou ao saldo."
+    }
+    return comeco + fim
 }
 
 /** No fim do lote: quantas foram para o carrinho (e ficaram confirmadas) e quantas não. */

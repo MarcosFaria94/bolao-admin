@@ -231,6 +231,15 @@
         await fecharModal(m).catch(function () {});
         throw new Sessao();
       }
+      // O site quer pôr o jogo no concurso seguinte (desde a 0.45): cancela o aviso e para.
+      if (PROXIMO.test(t)) {
+        await fecharModal(m).catch(function () {});
+        var foi = entrou();
+        await limpar(marcados).catch(function () {});
+        var passou = new ConcursoPassou(seguinteNoTexto(t));
+        if (foi) passou.mensagem += ' O site chegou a pôr o jogo no carrinho para o concurso ' + passou.proximoConcurso + ': tire ele do carrinho do site.';
+        throw passou;
+      }
       if (/id[eê]ntica/i.test(t)) {
         await fecharModal(m);
         await limpar(marcados).catch(function () {});
@@ -273,14 +282,41 @@
     return 'desconhecido';
   }
 
-  // Desde a 0.44: quando o app chegou à outra página da modalidade (a normal no lugar da do especial, ou o contrário; ex.:
-  // a Quina Friday, que a Caixa vendeu numa página só), a aposta só vai se a página não mostrar só outro concurso.
-  function conferirConcurso() {
-    if (!plano.conferirConcurso || !(plano.concurso > 0)) return;
-    var t = textoDe(document.body).slice(0, 30000);
+  // Desde a 0.45 (pedido do usuário: "retornar erro também quando tentar efetivar aposta e a Caixa tentar jogar jogos para o
+  // próximo concurso"): o concurso da aposta já fechou e o site está no seguinte. Nada vai para o carrinho; o app guarda uma
+  // cópia do jogo nos Rascunhos, para o concurso seguinte ([proximoConcurso]).
+  function ConcursoPassou(seguinte) {
+    this.proximoConcurso = seguinte > plano.concurso ? seguinte : plano.concurso + 1;
+    this.mensagem = 'O concurso ' + plano.concurso + ' da ' + plano.modalidade + ' já fechou no site (ele está no ' + this.proximoConcurso +
+      '): ' + plano.titulo + ' não foi feita.';
+    this.parcial = false;
+  }
+  ConcursoPassou.prototype = Object.create(Parar.prototype);
+  // O aviso do site de que o concurso fechou ("apostas encerradas", "será feita para o próximo concurso"); a teimosinha
+  // ("para os próximos 3 concursos") não conta.
+  var PROXIMO = /(encerrad|fechad)[^.]{0,60}concurso|concurso[^.]{0,60}(encerrad|fechad)|apostas?[^.]{0,40}encerrad|(para|no) o pr[oó]ximo concurso|concurso seguinte/i;
+  function concursosNoTexto(t) {
     var re = /concurso\s*(?:n[º°o.]*\s*)?(\d{3,5})/gi, m, achados = [];
     while ((m = re.exec(t))) achados.push(parseInt(m[1], 10));
+    return achados;
+  }
+  // O concurso seguinte que aparece no texto [t] (logo depois do da aposta); 0 = nenhum.
+  function seguinteNoTexto(t) {
+    var depois = concursosNoTexto(t).filter(function (n) { return n > plano.concurso && n <= plano.concurso + 3; }).sort(function (a, b) { return a - b; });
+    return depois.length ? depois[0] : 0;
+  }
+
+  // Desde a 0.44: quando o app chegou à outra página da modalidade (a normal no lugar da do especial, ou o contrário; ex.:
+  // a Quina Friday, que a Caixa vendeu numa página só), a aposta só vai se a página não mostrar só outro concurso. Desde a
+  // 0.45, em qualquer página: se ela mostra o concurso seguinte ao da aposta (e não o da aposta), o concurso já fechou.
+  function conferirConcurso() {
+    if (!(plano.concurso > 0)) return;
+    var t = textoDe(document.body).slice(0, 30000);
+    var achados = concursosNoTexto(t);
     if (!achados.length || achados.indexOf(plano.concurso) >= 0) return;
+    var seguinte = seguinteNoTexto(t);
+    if (seguinte) throw new ConcursoPassou(seguinte);
+    if (!plano.conferirConcurso) return;
     throw new Parar('A página do site é do concurso ' + achados[0] + ' e ' + plano.titulo + ' é do concurso ' + plano.concurso +
       ': nada foi para o carrinho. Abra a página do concurso ' + plano.concurso + ' no site e efetive de novo.');
   }
@@ -609,7 +645,7 @@
       else r = await dezenas();
       r.ok = true;
     } catch (e) {
-      if (e instanceof Parar) r = { ok: false, noCarrinho: false, parcial: e.parcial, sessao: !!e.sessao, mensagem: e.mensagem };
+      if (e instanceof Parar) r = { ok: false, noCarrinho: false, parcial: e.parcial, sessao: !!e.sessao, proximoConcurso: e.proximoConcurso || 0, mensagem: e.mensagem };
       else r = { ok: false, noCarrinho: false, parcial: false, mensagem: 'Algo deu errado no site: ' + (e && e.message ? e.message : String(e)) };
     }
     r.semEspelho = semEspelho;
