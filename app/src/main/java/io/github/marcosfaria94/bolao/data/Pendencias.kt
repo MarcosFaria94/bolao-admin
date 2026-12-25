@@ -127,7 +127,7 @@ object Pendencias {
             lista += Pendencia(
                 "anexo-${a.id}", Pendencia.Tipo.ANEXO,
                 "Efetivar a aposta",
-                "Aposta ${nome(a)}: efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"); sem isso, ela não vale para o bolão.",
+                "Aposta ${nome(a)}: efetive na aba Loteria (botão \"Efetivar apostas\"); sem isso, ela não vale para o bolão.",
                 desde, desde.plusMinutes(MINUTOS_ANEXO), ABA_COMPROVANTES,
                 modalidade = a.modalidade, concurso = a.concurso,
             )

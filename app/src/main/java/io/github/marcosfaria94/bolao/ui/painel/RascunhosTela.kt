@@ -128,9 +128,9 @@ fun textoDaJanelaDoLote(apostas: Int, total: Long, individual: Boolean): String 
     "Desconta ${Dinheiro.rs(total)} do saldo." + if (individual) {
         ""
     } else if (apostas == 1) {
-        " Depois, efetive a aposta na aba Loteria (menu \"<\", \"Efetivar apostas\")."
+        " Depois, efetive a aposta na aba Loteria (botão \"Efetivar apostas\")."
     } else {
-        " Depois, efetive as apostas na aba Loteria (menu \"<\", \"Efetivar apostas\")."
+        " Depois, efetive as apostas na aba Loteria (botão \"Efetivar apostas\")."
     }
 
 /** O aviso depois do lote: "Apostas Nº3 a Nº6 registradas: efetive na aba Loteria." */

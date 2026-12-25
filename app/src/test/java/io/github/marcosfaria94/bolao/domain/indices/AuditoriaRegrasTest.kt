@@ -120,7 +120,7 @@ class AuditoriaRegrasTest {
 
         // O mesmo rateio num concurso novo (3075): com 10%, cada ganhador recebe 10/13 e 10/15 do antigo.
         fun liquido(v: Double) = if (v > parametros.limiteIsencao) v * (1 - parametros.irAliquota) else v
-        val base = antigo.valorArrecadado * m.fracPremio
+        val base = antigo.valorArrecadado * m.fracPremioNo(3075)
         val quina = liquido(0.10 * base / antigo.ganhadores.getValue(2))
         val quadra = liquido(0.10 * base / antigo.ganhadores.getValue(3))
         val novo = antigo.copy(numero = 3075, premios = antigo.premios + mapOf(2 to quina, 3 to quadra))

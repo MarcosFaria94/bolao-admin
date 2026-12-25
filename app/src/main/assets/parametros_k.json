@@ -1,8 +1,9 @@
 {
-  "versao": "1.5",
-  "gerado_em": "2026-11-18",
+  "versao": "1.6",
+  "gerado_em": "2026-12-25",
   "descricao": "Parâmetros dos índices k1 e k2 e das odds das Loterias Caixa (aposta simples).",
   "nota_vendas": "Desde a 1.5 o modelo de vendas é de novo o da 1.3 (valores de cada concurso como vieram). A correção pelo IPCA da 1.4 previa, nos concursos de 2026, de 3% a 17% mais apostas do que as que de fato houve (a 1.3 errava de 0% a 4%); o k1 quase não mudava (no máximo 0,013).",
+  "nota_premio": "Desde a 1.6: a Medida Provisória 1.407, de 10/12/2026, baixou a fatia da arrecadação que vai para os prêmios (com o IR) de 43,79% para 41,68% nas loterias de prognósticos numéricos (a Timemania é de outra regra e continua com 50%). O último concurso com a fatia antiga (fracoes_premio_anteriores) foi achado refazendo o rateio pago pela Caixa em cada concurso de 09 a 24/12/2026: as contas batem no centavo.",
   "ir_aliquota": 0.3,
   "limite_isencao": 2428.8,
   "k2_p_minimo": 0.001,
@@ -31,7 +32,8 @@
     "megasena": {
       "nome": "Mega-Sena",
       "preco": 6.0,
-      "frac_premio": 0.4379,
+      "frac_premio": 0.4168,
+      "fracoes_premio_anteriores": [{"ate_concurso": 3097, "fracao": 0.4379}],
       "frac_rgp": 0.0,
       "ordem_cascata": [],
       "faixas": [
@@ -75,7 +77,8 @@
     "lotofacil": {
       "nome": "Lotofácil",
       "preco": 3.5,
-      "frac_premio": 0.4379,
+      "frac_premio": 0.4168,
+      "fracoes_premio_anteriores": [{"ate_concurso": 3852, "fracao": 0.4379}],
       "frac_rgp": 0.0,
       "ordem_cascata": [],
       "faixas": [
@@ -122,7 +125,8 @@
     "quina": {
       "nome": "Quina",
       "preco": 3.0,
-      "frac_premio": 0.4379,
+      "frac_premio": 0.4168,
+      "fracoes_premio_anteriores": [{"ate_concurso": 7184, "fracao": 0.4379}],
       "frac_rgp": 0.0,
       "ordem_cascata": [],
       "faixas": [
@@ -170,7 +174,8 @@
     "maismilionaria": {
       "nome": "+Milionária",
       "preco": 6.0,
-      "frac_premio": 0.4379,
+      "frac_premio": 0.4168,
+      "fracoes_premio_anteriores": [{"ate_concurso": 416, "fracao": 0.4379}],
       "frac_rgp": 0.05,
       "ordem_cascata": [2, 3, 4, 5, 6],
       "faixas": [
@@ -245,7 +250,8 @@
     "lotomania": {
       "nome": "Lotomania",
       "preco": 3.0,
-      "frac_premio": 0.4379,
+      "frac_premio": 0.4168,
+      "fracoes_premio_anteriores": [{"ate_concurso": 3010, "fracao": 0.4379}],
       "frac_rgp": 0.0,
       "ordem_cascata": [],
       "faixas": [
@@ -363,7 +369,8 @@
     "duplasena": {
       "nome": "Dupla Sena",
       "preco": 3.0,
-      "frac_premio": 0.4379,
+      "frac_premio": 0.4168,
+      "fracoes_premio_anteriores": [{"ate_concurso": 3043, "fracao": 0.4379}],
       "frac_rgp": 0.0,
       "ordem_cascata": [],
       "faixas": [
@@ -433,7 +440,8 @@
     "diadesorte": {
       "nome": "Dia de Sorte",
       "preco": 2.5,
-      "frac_premio": 0.4379,
+      "frac_premio": 0.4168,
+      "fracoes_premio_anteriores": [{"ate_concurso": 1370, "fracao": 0.4379}],
       "frac_rgp": 0.0,
       "ordem_cascata": [],
       "faixas": [
@@ -480,7 +488,8 @@
     "supersete": {
       "nome": "Super Sete",
       "preco": 3.0,
-      "frac_premio": 0.4379,
+      "frac_premio": 0.4168,
+      "fracoes_premio_anteriores": [{"ate_concurso": 934, "fracao": 0.4379}],
       "frac_rgp": 0.0,
       "ordem_cascata": [],
       "faixas": [

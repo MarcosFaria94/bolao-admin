@@ -809,12 +809,10 @@ object Operacoes {
     }
 
     /**
-     * O parâmetro "Excluir rascunho ao virar o concurso" (desde a 0.44, pedido do usuário): com ele ligado, o rascunho
-     * cujo concurso já passou ([concursoDesatualizado]) sai do app, em vez de passar para o próximo concurso. Devolve o
-     * estado e os rascunhos excluídos (desligado, nada muda).
+     * O rascunho cujo concurso já passou ([concursoDesatualizado]) sai do app, em vez de passar para o próximo concurso
+     * (desde a 0.46 sempre, pedido do usuário; na 0.44 e na 0.45, um parâmetro). Devolve o estado e os rascunhos excluídos.
      */
     fun excluirRascunhosVencidos(e: Estado, proximos: Map<Modalidade, ProximoConcurso>): Pair<Estado, List<Aposta>> {
-        if (!e.parametros.excluirRascunhosVencidos) return e to emptyList()
         val vencidos = e.apostas.filter { a -> !a.registrada && proximos[a.modalidade]?.let { concursoDesatualizado(a, it.numero) } == true }
         if (vencidos.isEmpty()) return e to emptyList()
         val ids = vencidos.map { it.id }.toSet()

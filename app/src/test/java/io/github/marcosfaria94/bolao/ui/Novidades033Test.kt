@@ -42,6 +42,9 @@ class Novidades033Test {
     private val parametros = ParametrosK.ler(arquivo("src/main/assets/parametros_k.json", "app/src/main/assets/parametros_k.json").readText())
 
     /** Um especial da Mega-Sena já sorteado: arrecadou [arrecadado] e pagou [pagos] (faixa → ganhadores e prêmio). */
+    /** Quanto o k1 de um especial de antes da MP 1.407 perde na regra de agora (43,79% → 41,68%, já sem o IR; desde a 0.46). */
+    private val queda = (0.4379 - 0.4168) * 0.7
+
     private fun especial(numero: Int, arrecadado: Double, pagos: Map<Int, Pair<Int, Double>>, indicador: Int = 2) = RegistroK(
         numero = numero,
         valorArrecadado = arrecadado,
@@ -76,9 +79,9 @@ class Novidades033Test {
         } + especial(5000, 1_000_000.0, mapOf(1 to (1 to 900_000.0)), indicador = 1)
         val e = IndiceEspecial.estimar(parametros, "megasena", lista.shuffled())!!
         assertEquals(listOf(3190, 2825, 2460, 2095, 1730), e.amostras.map { it.numero })
-        assertEquals(0.34, e.k1, 1e-9)
+        assertEquals(0.34 - queda, e.k1, 1e-9)
         // Com um especial só, ele mesmo; sem nenhum, nada.
-        assertEquals(0.31, IndiceEspecial.estimar(parametros, "megasena", lista.take(2).drop(1))!!.k1, 1e-9)
+        assertEquals(0.31 - queda, IndiceEspecial.estimar(parametros, "megasena", lista.take(2).drop(1))!!.k1, 1e-9)
         assertNull(IndiceEspecial.estimar(parametros, "megasena", emptyList()))
         assertNull(IndiceEspecial.estimar(parametros, "loteca", lista))
     }
@@ -93,7 +96,7 @@ class Novidades033Test {
         val e = IndiceEspecial.estimar(parametros, "megasena", lista, epoca = epoca)!!
         assertEquals(listOf(2955, 2810), e.amostras.map { it.numero })
         // Dois: a mediana é a média dos dois (desde a 0.38).
-        assertEquals((0.39 + 0.40) / 2, e.k1, 1e-9)
+        assertEquals((0.39 + 0.40) / 2 - queda, e.k1, 1e-9)
         // Sem a época, entram todos os especiais (o de maio, o mais novo, pesa mais).
         assertEquals(3010, IndiceEspecial.estimar(parametros, "megasena", lista)!!.amostras.first().numero)
         // A virada do ano: 1º de janeiro é da época de 31 de dezembro; 15 de fevereiro já não é.

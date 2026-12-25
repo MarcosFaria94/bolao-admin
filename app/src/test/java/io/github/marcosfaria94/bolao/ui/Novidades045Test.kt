@@ -10,13 +10,11 @@ import io.github.marcosfaria94.bolao.domain.Modalidade
 import io.github.marcosfaria94.bolao.ui.aposta.AVISO_SEM_RASCUNHOS
 import io.github.marcosfaria94.bolao.ui.aposta.Saida
 import io.github.marcosfaria94.bolao.ui.aposta.saidaDaTela
-import io.github.marcosfaria94.bolao.ui.caixa.ESCALA_DO_CADEADO
 import io.github.marcosfaria94.bolao.ui.caixa.FimDoLote
 import io.github.marcosfaria94.bolao.ui.caixa.textoDasFechadas
 import io.github.marcosfaria94.bolao.ui.caixa.textoDoFimDoLote
 import io.github.marcosfaria94.bolao.ui.caixa.OCIOSIDADE_MS
-import io.github.marcosfaria94.bolao.ui.caixa.ROTA_MENU_EFETIVAR
-import io.github.marcosfaria94.bolao.ui.caixa.mensagemDoPreenchimento
+import io.github.marcosfaria94.bolao.ui.caixa.ROTA_EFETIVAR
 import io.github.marcosfaria94.bolao.ui.caixa.numerosDoCpf
 import io.github.marcosfaria94.bolao.ui.painel.TipoDoResumo
 import io.github.marcosfaria94.bolao.ui.painel.avisoDaExclusaoDeRascunhos
@@ -73,16 +71,11 @@ class Novidades045Test {
     @Test
     fun parametrosNovos() {
         val p = Parametros()
-        assertTrue(p.excluirRascunhosVencidos)
         assertTrue(p.permitirRascunhos)
         assertFalse(p.efetivacaoRapida)
-        // A escolha guardada na 0.44 (desligado, o padrão de lá) não vale mais: o nome guardado mudou.
+        // Desde a 0.46 o "Excluir rascunho quando o concurso vira" não é mais parâmetro: o que ficou guardado não atrapalha.
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-        val antigo = json.decodeFromString(Parametros.serializer(), "{\"excluirRascunhosVencidos\":false}")
-        assertTrue(antigo.excluirRascunhosVencidos)
-        val novo = json.encodeToString(Parametros.serializer(), p.copy(excluirRascunhosVencidos = false))
-        assertTrue(novo, novo.contains("\"excluirRascunhosDoConcursoPassado\":false"))
-        assertFalse(json.decodeFromString(Parametros.serializer(), novo).excluirRascunhosVencidos)
+        assertEquals(p, json.decodeFromString(Parametros.serializer(), "{\"excluirRascunhosVencidos\":false,\"excluirRascunhosDoConcursoPassado\":false}"))
     }
 
     @Test
@@ -118,19 +111,12 @@ class Novidades045Test {
 
     @Test
     fun menuDaLoteria() {
-        // "Apostas não efetivadas" abre a Loteria com o menu e o "Efetivar apostas" em destaque.
-        assertEquals("caixa?menu=efetivar", ROTA_MENU_EFETIVAR)
+        // "Apostas não efetivadas" abre a Loteria com o "Efetivar apostas" em destaque (desde a 0.46, o botão; antes, o menu).
+        assertEquals("caixa?efetivar=destaque", ROTA_EFETIVAR)
         assertEquals("Apostas não efetivadas", TipoDoResumo.CONFIRMAR.rotulo)
-        // O preenchimento rápido: as mensagens pelo que o script preencheu.
-        assertEquals("CPF e senha preenchidos. Toque em entrar no site.", mensagemDoPreenchimento("cpf,senha"))
-        assertEquals("CPF preenchido. Na tela da senha, toque de novo em Preenchimento rápido.", mensagemDoPreenchimento("cpf"))
-        assertEquals("Senha preenchida. Toque em entrar no site.", mensagemDoPreenchimento("senha"))
-        assertEquals("Não achei os campos de CPF e senha nesta página. Abra a tela de entrar do site da Caixa.", mensagemDoPreenchimento(""))
-        assertEquals("A página não respondeu. Espere ela abrir e tente de novo.", mensagemDoPreenchimento(null))
         assertEquals("12345678901", numerosDoCpf("123.456.789-01 9"))
-        // Um minuto parada: a página inicial ao voltar; o cadeado com 72% do ícone.
+        // Um minuto parada: a página inicial ao voltar.
         assertEquals(60_000L, OCIOSIDADE_MS)
-        assertEquals(0.72f, ESCALA_DO_CADEADO, 0.001f)
         val js = arquivo("src/main/assets/caixa/preencher.js", "app/src/main/assets/caixa/preencher.js").readText()
         assertTrue(js.contains("type") && js.contains("password") && js.contains("cpf") && js.contains("dispatchEvent"))
     }

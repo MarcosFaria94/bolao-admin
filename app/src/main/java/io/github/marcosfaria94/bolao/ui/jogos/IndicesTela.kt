@@ -57,7 +57,7 @@ const val ROTA_INDICES = "indices"
 /** Os 5 passos da conta do k1, em linhas gerais (do guia "k1 e k2"). */
 private val PASSOS = listOf(
     "Prever as apostas" to "Estima quantas apostas o próximo concurso vai receber, pelo prêmio estimado, pelas apostas do último concurso e pelo dia do sorteio. A conta aprendeu com os concursos já sorteados.",
-    "Montar os potes" to "Calcula quanto do dinheiro das apostas vai para cada faixa de prêmio, com o acumulado na principal.",
+    "Montar os potes" to "Calcula quanto do dinheiro das apostas vai para cada faixa de prêmio (41,68% do total; na Timemania, 50%), com o acumulado na principal.",
     "Dividir entre os ganhadores" to "Considera a chance de levar sozinho ou de dividir o prêmio com outros ganhadores.",
     "Descontar o IR" to "Tira os 30% do imposto de renda dos prêmios acima de R\$\u00A02.428,80.",
     "Somar e dividir pelo preço" to "Em cada faixa, chance × prêmio médio; soma tudo e divide pelo preço da aposta simples.",
@@ -83,6 +83,7 @@ val TEXTO_DOS_ESPECIAIS = listOf(
     "Por isso o retorno de um especial já sorteado é exato: o que ele pagou, já sem o IR, dividido pelo que arrecadou. O k2 é a mesma conta, só com os prêmios frequentes.",
     "O k1 e o k2 do próximo especial são a mediana desse retorno nos últimos $QUANTOS_ESPECIAIS especiais do mesmo tipo (a Mega da Virada só com as outras Mega da Virada): o do meio, quando eles ficam em ordem. Um ano fora do comum não puxa a conta.",
     "Como o retorno é uma divisão de valores do mesmo concurso, a inflação não mexe nele.",
+    "Em dezembro de 2026, a parte do dinheiro das apostas que vai para os prêmios caiu de 43,79% para 41,68% (Medida Provisória 1.407). Os especiais de antes disso entram na conta já com a parte nova.",
 )
 
 /**

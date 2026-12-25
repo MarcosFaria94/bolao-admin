@@ -4,7 +4,8 @@ import io.github.marcosfaria94.bolao.ui.comum.LIMIAR_DA_PAGINA
 import io.github.marcosfaria94.bolao.ui.caixa.FaseDoDeslize
 import io.github.marcosfaria94.bolao.ui.jogos.modalidadeDoPedido
 import io.github.marcosfaria94.bolao.ui.jogos.PREFIXO_DA_CALCULADORA
-import io.github.marcosfaria94.bolao.ui.jogos.BotaoDaCalculadora
+import io.github.marcosfaria94.bolao.ui.jogos.EscolhaDasEstatisticas
+import io.github.marcosfaria94.bolao.ui.jogos.rotaDasEstatisticas
 import io.github.marcosfaria94.bolao.ui.jogos.CalculadoraPopup
 import android.Manifest
 import android.content.Context
@@ -139,11 +140,10 @@ import io.github.marcosfaria94.bolao.ui.caixa.NavegadorDaCaixa
 import io.github.marcosfaria94.bolao.ui.caixa.PaginaFixaDaCaixa
 import io.github.marcosfaria94.bolao.ui.caixa.ROTA_CAIXA
 import io.github.marcosfaria94.bolao.ui.caixa.ROTULO_CAIXA
-import io.github.marcosfaria94.bolao.ui.caixa.RECARREGAR_A_PAGINA
+import io.github.marcosfaria94.bolao.ui.caixa.ROTA_EFETIVAR
 import io.github.marcosfaria94.bolao.ui.painel.PADRAO_RASCUNHOS
 import io.github.marcosfaria94.bolao.ui.painel.RascunhosTela
 import io.github.marcosfaria94.bolao.ui.painel.TITULO_RASCUNHOS
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
@@ -443,17 +443,19 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
         modalidadeDaCalculadora = m?.name
         calculadoraAberta = true
     }
+    // O menu lateral dos Jogos (desde a 0.46) e a escolha da modalidade das Estatísticas, que ele abre.
+    var menuDosJogos by rememberSaveable { mutableStateOf(false) }
+    var escolhendoEstatisticas by rememberSaveable { mutableStateOf(false) }
 
     // Uma aba (ex.: a pendência "Fazer a aposta de hoje" abre os Jogos) troca de aba; o resto abre por cima.
     fun abrir(r: String) {
         val aba = Aba.entries.firstOrNull { it.rota == r }
         when {
             r.startsWith(PREFIXO_DA_CALCULADORA) -> abrirCalculadora(modalidadeDoPedido(r))
-            // A Loteria com o menu do app aberto (desde a 0.45: a pendência "Apostas não efetivadas", com o "Efetivar apostas"
-            // em destaque).
-            r.startsWith("$ROTA_CAIXA?menu=") -> {
+            // A Loteria com o botão "Efetivar apostas" em destaque (a pendência "Apostas não efetivadas"; na 0.45, o menu aberto).
+            r == ROTA_EFETIVAR -> {
                 irParaAba(Aba.CAIXA)
-                caixa.abrirMenu(destacar = r.substringAfter("menu=").takeIf { it.isNotBlank() })
+                caixa.efetivarEmDestaque = true
             }
             aba != null -> irParaAba(aba)
             r in PARA_A_HOME -> irParaAba(Aba.HOME)
@@ -510,7 +512,17 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
     val tecladoNaCaixa = naCaixa && tecladoAberto()
     // A Loteria parada há 1 minuto ou mais volta para a página inicial do site quando aparece de novo (desde a 0.45): ao entrar
     // na aba e ao voltar ao app com ela aberta. Fora dela, o menu do app fecha.
-    LaunchedEffect(naCaixa) { if (naCaixa) caixa.aoAparecer() else caixa.fecharMenu() }
+    LaunchedEffect(naCaixa) {
+        if (naCaixa) {
+            caixa.aoAparecer()
+        } else {
+            caixa.fecharMenu()
+            caixa.efetivarEmDestaque = false
+        }
+    }
+    // Fora dos Jogos, o menu lateral deles fecha.
+    val nosJogos = ehAba && abaAtual == Aba.JOGOS
+    LaunchedEffect(nosJogos) { if (!nosJogos) menuDosJogos = false }
     val naCaixaAgora by rememberUpdatedState(naCaixa)
     val ciclo = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(ciclo, caixa) {
@@ -609,25 +621,11 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
                     },
                     acoes = {
                         // Nas abas: o "Alternar sessão" (desde a 0.21) e o ícone do Painel de Jogos (com as pendências), à direita do título.
-                        // Desde a 0.43 a calculadora ao lado do "Alternar sessão" (até a 0.42, um ícone nos Detalhes); desde a 0.44
-                        // só na aba Jogos (pedido do usuário: "ela só deve existir na página de Jogos").
-                        // Na aba da Loteria (desde a 0.44, pedido do usuário): o recarregar de volta (saiu na 0.42), antes da sessão
-                        // e do Painel, que também voltaram (de 0.31 a 0.43 a Caixa não tinha os dois).
+                        // Os mesmos dois em todas (desde a 0.46, pedido do usuário): a calculadora foi para o menu lateral dos Jogos e o
+                        // recarregar da Loteria, só no menu dela.
                         if (ehAba) {
-                            if (naCaixa) {
-                                IconButton(onClick = { caixa.recarregar() }) {
-                                    Icon(Icons.Outlined.Refresh, contentDescription = RECARREGAR_A_PAGINA, modifier = Modifier.size(28.dp))
-                                }
-                            }
                             BotaoDaSessao { nav.navigate(ROTA_SESSOES) { launchSingleTop = true } }
-                            if (abaAtual == Aba.JOGOS) BotaoDaCalculadora { abrirCalculadora(null) }
                             BotaoDoPainel(noContador) { abrirPainel() }
-                        }
-                        // Os ícones da tela (desde a 0.38 as Estatísticas, nos Detalhes; a calculadora saiu de lá na 0.43), no canto direito.
-                        acao?.icones?.forEach { i ->
-                            IconButton(onClick = i.aoTocar) {
-                                Icon(i.icone, contentDescription = i.descricao, modifier = Modifier.size(28.dp))
-                            }
                         }
                         // O "Detalhes →" da página do jogo (nos Detalhes, o "Voltar →"), na mesma cor e letra do título.
                         acao?.botao?.let { rotulo ->
@@ -708,8 +706,13 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
             composable(ROTA_ABAS) {
                 // O voltar do celular numa página que não é a Home volta para a Home; na Caixa, antes, as páginas de
                 // antes do site.
+                // Com o menu lateral aberto (nos Jogos ou na Loteria), o voltar só fecha o menu (desde a 0.46).
                 BackHandler(enabled = abaAtual != Aba.HOME) {
-                    if (abaAtual != Aba.CAIXA || !caixa.voltar()) escopo.launch { mostrar(Aba.HOME) }
+                    when {
+                        abaAtual == Aba.JOGOS && menuDosJogos -> menuDosJogos = false
+                        abaAtual == Aba.CAIXA && caixa.menuAberto -> caixa.fecharMenu()
+                        abaAtual != Aba.CAIXA || !caixa.voltar() -> escopo.launch { mostrar(Aba.HOME) }
+                    }
                 }
                 // Puxar qualquer aba para baixo (do alto da lista) abre o Painel de Jogos (até a 0.16, as
                 // Notificações). Para os lados, as abas giram (da Home para a direita, os Ajustes). Desde a 0.42, menos
@@ -741,6 +744,10 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
                                 paraOTopo = toques[aba.ordinal],
                                 abrirIndices = { abrir(ROTA_INDICES) },
                                 abrirEspecial = { esp, detalhes -> abrir("especial/${esp.modalidade.name}/${esp.concurso}?detalhes=$detalhes") },
+                                menuAberto = menuDosJogos,
+                                aoMudarMenu = { menuDosJogos = it },
+                                abrirCalculadora = { abrirCalculadora(null) },
+                                abrirEstatisticas = { escolhendoEstatisticas = true },
                             )
                             Aba.AJUSTES -> AjustesTela(estado, atualizacao, abrir = ::abrir, paraOTopo = toques[aba.ordinal])
                             // A Caixa (de novo uma página da roda, desde a 0.38): a página do site fica na camada fixa
@@ -816,7 +823,7 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
             composable(ROTA_INDICES) { e ->
                 TelaDeCima(nav, e) { Box(Modifier.fillMaxSize().deslizarParaFechar { fechar(nav, e) }) { IndicesTela() } }
             }
-            // As Estatísticas do jogo (desde a 0.37, pelo botão dos Detalhes): os Concursos notáveis e os Prêmios típicos.
+            // As Estatísticas do jogo (desde a 0.46, pelo menu lateral dos Jogos): os Concursos notáveis e os Prêmios típicos.
             composable(
                 ROTA_ESTATISTICAS,
                 arguments = listOf(
@@ -932,6 +939,20 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
         val inicial = modalidadeDaCalculadora?.let { n -> Modalidade.entries.firstOrNull { it.name == n } }
         CalculadoraPopup(estado, inicial, aoFechar = { calculadoraAberta = false })
     }
+    // A escolha da modalidade das Estatísticas (desde a 0.46), um pop-up como o da calculadora.
+    AnimatedVisibility(
+        visible = escolhendoEstatisticas,
+        enter = fadeIn() + slideInVertically { it / 3 },
+        exit = fadeOut() + slideOutVertically { it / 3 },
+    ) {
+        EscolhaDasEstatisticas(
+            aoEscolher = { o ->
+                escolhendoEstatisticas = false
+                abrir(rotaDasEstatisticas(o.modalidade, o.especial?.concurso, null))
+            },
+            aoFechar = { escolhendoEstatisticas = false },
+        )
+    }
     }
     }
     }
@@ -963,7 +984,7 @@ private suspend fun atualizarConcursos(ctx: Context, itens: Map<Modalidade, Indi
     var excluidos: List<Aposta> = emptyList()
     runCatching {
         repo.atualizar { e ->
-            // Com o parâmetro "Excluir rascunho ao virar o concurso" (desde a 0.44), o rascunho vencido sai antes.
+            // O rascunho do concurso que já foi sorteado sai antes (desde a 0.46 sempre; na 0.44 e na 0.45, um parâmetro).
             val (semVencidos, fora) = Operacoes.excluirRascunhosVencidos(e, proximos)
             excluidos = fora
             val (novo, lista) = Operacoes.atualizarConcursos(semVencidos, proximos)

@@ -12,7 +12,6 @@ import io.github.marcosfaria94.bolao.domain.Teclado
 import io.github.marcosfaria94.bolao.domain.indices.IndiceK
 import io.github.marcosfaria94.bolao.domain.indices.ParametrosK
 import io.github.marcosfaria94.bolao.domain.indices.RegistroK
-import io.github.marcosfaria94.bolao.ui.caixa.lerCookie
 import io.github.marcosfaria94.bolao.ui.jogos.porcentagemNaTela
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -21,14 +20,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalTime
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
 
@@ -221,16 +218,4 @@ class Novidades041Test {
         assertEquals("3 pendências", io.github.marcosfaria94.bolao.notificacoes.Notificador.tituloDasPendencias(3))
     }
 
-    /** O cadeado dentro da página (o script conta ao app com "cadeado": true). */
-    @Test
-    fun cadeadoNaPagina() {
-        val c = lerCookie("""{"x":0.87,"topo":0.9,"largura":0.12,"altura":0.06,"direita":true,"cor":"rgb(0, 86, 167)","opacidade":0.5,"cadeado":true}""")
-        assertNotNull(c)
-        assertTrue(c!!.naPagina)
-        assertFalse(lerCookie("""{"x":0.1,"topo":0.9,"largura":0.12}""")!!.naPagina)
-        // O script tem a ponte e o cadeado.
-        val js = arquivo("src/main/assets/caixa/cookies.js", "app/src/main/assets/caixa/cookies.js").readText()
-        assertTrue(js.contains("BolaoCadeado.alternar") && js.contains("bolao-cadeado") && js.contains("__bolaoCadeadoEstado"))
-        assertTrue(abs(0.0) == 0.0)
-    }
 }

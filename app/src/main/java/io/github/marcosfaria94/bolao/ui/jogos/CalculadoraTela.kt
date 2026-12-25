@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.mutableFloatStateOf
@@ -21,10 +20,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import io.github.marcosfaria94.bolao.ui.comum.PuxarParaVoltar
-import io.github.marcosfaria94.bolao.ui.comum.TarjaModalidade
 import io.github.marcosfaria94.bolao.ui.comum.TextoQueCabe
 import androidx.compose.ui.text.TextStyle
-import io.github.marcosfaria94.bolao.domain.Tarjas
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -125,7 +122,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * O pedido para abrir a calculadora numa modalidade ("calculadora/MEGA_SENA"; nas notificações e nos testes). Até a 0.42 era
- * uma tela; desde a 0.43 ela abre por cima de tudo (o pop-up), sem rota.
+ * uma tela; desde a 0.43 ela abre por cima de tudo (o pop-up), sem rota. Desde a 0.46 abre pelo menu lateral dos Jogos.
  */
 const val PREFIXO_DA_CALCULADORA = "calculadora/"
 const val TITULO_CALCULADORA = "Calculadora"
@@ -154,19 +151,6 @@ const val NOVO_CALCULO = "Novo cálculo"
 const val CONTINUAR = "Continuar"
 const val VER_RESULTADO = "Ver resultado"
 const val FECHAR_A_DICA = "Fechar a dica"
-
-/**
- * O botão da calculadora (desde a 0.43, ao lado do "Alternar sessão", nas abas; até a 0.42, um ícone nos Detalhes): o
- * quadrado azul-marinho com a calculadora dourada, do tamanho e no jeito do das sessões e do Painel.
- */
-@Composable
-fun BotaoDaCalculadora(aoTocar: () -> Unit) {
-    IconButton(onClick = aoTocar, modifier = Modifier.size(58.dp).semantics(mergeDescendants = true) { contentDescription = TITULO_CALCULADORA }) {
-        Box(Modifier.size(38.dp).background(AzulMarinho, RoundedCornerShape(38.dp * 0.29f)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Calculate, contentDescription = null, tint = Dourado, modifier = Modifier.size(26.dp))
-        }
-    }
-}
 
 /** O nome de cada passo da barra das etapas (para quem não vê a tela e os testes): "Etapa 2: Cálculo". */
 fun nomeDoPasso(numero: Int, titulo: String): String = "Etapa $numero: $titulo"
@@ -345,7 +329,7 @@ fun CalculadoraPopup(estado: Estado, inicial: Modalidade?, aoFechar: () -> Unit)
 }
 
 /** Quanto da altura da tela o pop-up ocupa. */
-private const val FRACAO_DA_ALTURA = 0.92f
+internal const val FRACAO_DA_ALTURA = 0.92f
 
 /** O nome do fundo escurecido (tocar fecha). */
 const val FORA_DA_CALCULADORA = "Fechar a calculadora"
@@ -419,30 +403,14 @@ private fun CabecalhoDaCalculadora(aoAjudar: () -> Unit) {
     }
 }
 
-/** A etapa 1: a modalidade, na lista com as tarjas (como na tela Jogos); a escolhida com o contorno dourado. */
+/** A etapa 1: a modalidade ([ListaDeModalidades]). */
 @Composable
 private fun EtapaDaModalidade(atual: Modalidade?, aoEscolher: (Modalidade) -> Unit) {
-    val lista = remember { Modalidade.ATIVAS.filter { Calculadora.tem(it) } }
-    ColunaDaEtapa {
-        Pergunta(PERGUNTA_DA_MODALIDADE)
-        lista.forEach { x ->
-            val escolhida = x == atual
-            TarjaModalidade(
-                x,
-                Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 10.dp)
-                    .then(if (escolhida) Modifier.border(3.dp, Dourado, RoundedCornerShape(TAMANHO_DA_TARJA * Tarjas.CANTO + 3.dp)).padding(3.dp) else Modifier)
-                    .clip(RoundedCornerShape(TAMANHO_DA_TARJA * Tarjas.CANTO))
-                    .clickable(role = Role.RadioButton) { aoEscolher(x) }
-                    .semantics { contentDescription = nomeDaModalidadeNaCalculadora(x); selected = escolhida },
-                altura = TAMANHO_DA_TARJA,
-            )
-        }
+    val lista = remember { Modalidade.ATIVAS.filter { Calculadora.tem(it) }.map { OpcaoDeModalidade(it) } }
+    ListaDeModalidades(lista, escolhida = lista.firstOrNull { it.modalidade == atual }, nomeDe = { nomeDaModalidadeNaCalculadora(it.modalidade) }) {
+        aoEscolher(it.modalidade)
     }
 }
-
-private val TAMANHO_DA_TARJA = 52.dp
 
 /** O que fica escrito embaixo de cada etapa feita (a escolha dela). */
 private fun escolhaDaEtapa(m: Modalidade, p: Pedido, etapa: Etapa): String? = when (etapa) {
@@ -561,7 +529,7 @@ private fun BarraDeEtapas(m: Modalidade?, p: Pedido, agora: Int, alcance: Int, a
 
 /** O título de cada etapa (a pergunta) e a explicação embaixo. */
 @Composable
-private fun Pergunta(texto: String, explicacao: String? = null) {
+internal fun Pergunta(texto: String, explicacao: String? = null) {
     Text(texto, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     if (explicacao != null) {
         Text(explicacao, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
@@ -599,7 +567,7 @@ private fun Opcao(
 
 /** A coluna que rola de cada etapa. */
 @Composable
-private fun ColunaDaEtapa(conteudo: @Composable () -> Unit) {
+internal fun ColunaDaEtapa(conteudo: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()

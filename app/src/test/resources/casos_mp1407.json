@@ -1,0 +1,804 @@
+{
+ "descricao": "Rateios pagos pela Caixa em volta da mudança da MP 1.407 (10/12/2026: a fatia dos prêmios caiu de 43,79% para 41,68%), o último concurso com a fatia antiga e os primeiros com a nova. Fonte: loteriascaixa-api.herokuapp.com (cópia da API da Caixa), 25/12/2026.",
+ "concursos": [
+  {
+   "chave": "diadesorte",
+   "registro": {
+    "numero": 1370,
+    "dataApuracao": "11/12/2026",
+    "numeroConcursoProximo": 1371,
+    "dataProximoConcurso": "13/12/2026",
+    "valorArrecadado": 1401917.5,
+    "valorEstimadoProximoConcurso": 900000.0,
+    "valorAcumuladoProximoConcurso": 664439.11,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 24, "valorPremio": 3699.17},
+     {"faixa": 3, "numeroDeGanhadores": 952, "valorPremio": 25.0},
+     {"faixa": 4, "numeroDeGanhadores": 13180, "valorPremio": 5.0},
+     {"faixa": 5, "numeroDeGanhadores": 40575, "valorPremio": 2.5}
+    ]
+   }
+  },
+  {
+   "chave": "diadesorte",
+   "registro": {
+    "numero": 1371,
+    "dataApuracao": "13/12/2026",
+    "numeroConcursoProximo": 1372,
+    "dataProximoConcurso": "14/12/2026",
+    "valorArrecadado": 1761360.0,
+    "valorEstimadoProximoConcurso": 1200000.0,
+    "valorAcumuladoProximoConcurso": 878682.95,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 37, "valorPremio": 2481.59},
+     {"faixa": 3, "numeroDeGanhadores": 1398, "valorPremio": 25.0},
+     {"faixa": 4, "numeroDeGanhadores": 19571, "valorPremio": 5.0},
+     {"faixa": 5, "numeroDeGanhadores": 65639, "valorPremio": 2.5}
+    ]
+   }
+  },
+  {
+   "chave": "diadesorte",
+   "registro": {
+    "numero": 1380,
+    "dataApuracao": "23/12/2026",
+    "numeroConcursoProximo": 1381,
+    "dataProximoConcurso": "24/12/2026",
+    "valorArrecadado": 2136120.0,
+    "valorEstimadoProximoConcurso": 1700000.0,
+    "valorAcumuladoProximoConcurso": 1403977.47,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 63, "valorPremio": 2356.14},
+     {"faixa": 3, "numeroDeGanhadores": 2493, "valorPremio": 25.0},
+     {"faixa": 4, "numeroDeGanhadores": 26924, "valorPremio": 5.0},
+     {"faixa": 5, "numeroDeGanhadores": 79440, "valorPremio": 2.5}
+    ]
+   }
+  },
+  {
+   "chave": "duplasena",
+   "registro": {
+    "numero": 3043,
+    "dataApuracao": "11/12/2026",
+    "numeroConcursoProximo": 3044,
+    "dataProximoConcurso": "14/12/2026",
+    "valorArrecadado": 5909454.0,
+    "valorEstimadoProximoConcurso": 21000000.0,
+    "valorAcumuladoProximoConcurso": 19991577.91,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 12225199.54,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 61, "valorPremio": 2969.55},
+     {"faixa": 3, "numeroDeGanhadores": 1864, "valorPremio": 111.06},
+     {"faixa": 4, "numeroDeGanhadores": 32430, "valorPremio": 3.19},
+     {"faixa": 5, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 6, "numeroDeGanhadores": 27, "valorPremio": 6038.09},
+     {"faixa": 7, "numeroDeGanhadores": 1781, "valorPremio": 116.23},
+     {"faixa": 8, "numeroDeGanhadores": 32226, "valorPremio": 3.21}
+    ]
+   }
+  },
+  {
+   "chave": "duplasena",
+   "registro": {
+    "numero": 3044,
+    "dataApuracao": "14/12/2026",
+    "numeroConcursoProximo": 3045,
+    "dataProximoConcurso": "16/12/2026",
+    "valorArrecadado": 6331845.0,
+    "valorEstimadoProximoConcurso": 300000.0,
+    "valorAcumuladoProximoConcurso": 0.0,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 12520780.25,
+    "acumulado": false,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 1, "valorPremio": 20545791.63},
+     {"faixa": 2, "numeroDeGanhadores": 33, "valorPremio": 5598.12},
+     {"faixa": 3, "numeroDeGanhadores": 1811, "valorPremio": 116.58},
+     {"faixa": 4, "numeroDeGanhadores": 34933, "valorPremio": 3.02},
+     {"faixa": 5, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 6, "numeroDeGanhadores": 29, "valorPremio": 5733.25},
+     {"faixa": 7, "numeroDeGanhadores": 2194, "valorPremio": 96.23},
+     {"faixa": 8, "numeroDeGanhadores": 38577, "valorPremio": 2.73}
+    ]
+   }
+  },
+  {
+   "chave": "duplasena",
+   "registro": {
+    "numero": 3048,
+    "dataApuracao": "23/12/2026",
+    "numeroConcursoProximo": 3049,
+    "dataProximoConcurso": "28/12/2026",
+    "valorArrecadado": 1434504.0,
+    "valorEstimadoProximoConcurso": 1100000.0,
+    "valorAcumuladoProximoConcurso": 867550.79,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 12780034.66,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 6, "valorPremio": 6975.52},
+     {"faixa": 3, "numeroDeGanhadores": 448, "valorPremio": 106.76},
+     {"faixa": 4, "numeroDeGanhadores": 8408, "valorPremio": 2.84},
+     {"faixa": 5, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 6, "numeroDeGanhadores": 5, "valorPremio": 7533.56},
+     {"faixa": 7, "numeroDeGanhadores": 365, "valorPremio": 131.04},
+     {"faixa": 8, "numeroDeGanhadores": 7482, "valorPremio": 3.19}
+    ]
+   }
+  },
+  {
+   "chave": "lotofacil",
+   "registro": {
+    "numero": 3852,
+    "dataApuracao": "11/12/2026",
+    "numeroConcursoProximo": 3853,
+    "dataProximoConcurso": "13/12/2026",
+    "valorArrecadado": 34099698.5,
+    "valorEstimadoProximoConcurso": 2000000.0,
+    "valorAcumuladoProximoConcurso": 0.0,
+    "valorAcumuladoConcurso_0_5": 700287.12,
+    "numeroConcursoFinal_0_5": 3860,
+    "valorAcumuladoConcursoEspecial": 33885520.71,
+    "acumulado": false,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 5, "valorPremio": 868356.03},
+     {"faixa": 2, "numeroDeGanhadores": 350, "valorPremio": 2413.73},
+     {"faixa": 3, "numeroDeGanhadores": 12216, "valorPremio": 35.0},
+     {"faixa": 4, "numeroDeGanhadores": 154934, "valorPremio": 14.0},
+     {"faixa": 5, "numeroDeGanhadores": 833873, "valorPremio": 7.0}
+    ]
+   }
+  },
+  {
+   "chave": "lotofacil",
+   "registro": {
+    "numero": 3853,
+    "dataApuracao": "13/12/2026",
+    "numeroConcursoProximo": 3854,
+    "dataProximoConcurso": "14/12/2026",
+    "valorArrecadado": 20959631.0,
+    "valorEstimadoProximoConcurso": 2000000.0,
+    "valorAcumuladoProximoConcurso": 0.0,
+    "valorAcumuladoConcurso_0_5": 949459.14,
+    "numeroConcursoFinal_0_5": 3860,
+    "valorAcumuladoConcursoEspecial": 34259278.74,
+    "acumulado": false,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 1, "valorPremio": 1544866.49},
+     {"faixa": 2, "numeroDeGanhadores": 303, "valorPremio": 1527.22},
+     {"faixa": 3, "numeroDeGanhadores": 9534, "valorPremio": 35.0},
+     {"faixa": 4, "numeroDeGanhadores": 100444, "valorPremio": 14.0},
+     {"faixa": 5, "numeroDeGanhadores": 490924, "valorPremio": 7.0}
+    ]
+   }
+  },
+  {
+   "chave": "lotofacil",
+   "registro": {
+    "numero": 3863,
+    "dataApuracao": "24/12/2026",
+    "numeroConcursoProximo": 3864,
+    "dataProximoConcurso": "27/12/2026",
+    "valorArrecadado": 16271307.5,
+    "valorEstimadoProximoConcurso": 2000000.0,
+    "valorAcumuladoProximoConcurso": 0.0,
+    "valorAcumuladoConcurso_0_5": 806367.22,
+    "numeroConcursoFinal_0_5": 3870,
+    "valorAcumuladoConcursoEspecial": 38275697.43,
+    "acumulado": false,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 1, "valorPremio": 1283139.21},
+     {"faixa": 2, "numeroDeGanhadores": 136, "valorPremio": 1978.27},
+     {"faixa": 3, "numeroDeGanhadores": 4518, "valorPremio": 35.0},
+     {"faixa": 4, "numeroDeGanhadores": 63053, "valorPremio": 14.0},
+     {"faixa": 5, "numeroDeGanhadores": 397781, "valorPremio": 7.0}
+    ]
+   }
+  },
+  {
+   "chave": "lotomania",
+   "registro": {
+    "numero": 3009,
+    "dataApuracao": "09/12/2026",
+    "numeroConcursoProximo": 3010,
+    "dataProximoConcurso": "11/12/2026",
+    "valorArrecadado": 3845025.0,
+    "valorEstimadoProximoConcurso": 2500000.0,
+    "valorAcumuladoProximoConcurso": 1851012.27,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 3, "valorPremio": 62859.49},
+     {"faixa": 3, "numeroDeGanhadores": 40, "valorPremio": 2946.54},
+     {"faixa": 4, "numeroDeGanhadores": 409, "valorPremio": 288.17},
+     {"faixa": 5, "numeroDeGanhadores": 3764, "valorPremio": 31.31},
+     {"faixa": 6, "numeroDeGanhadores": 10671, "valorPremio": 11.04},
+     {"faixa": 7, "numeroDeGanhadores": 0, "valorPremio": 0}
+    ]
+   }
+  },
+  {
+   "chave": "lotomania",
+   "registro": {
+    "numero": 3010,
+    "dataApuracao": "11/12/2026",
+    "numeroConcursoProximo": 3011,
+    "dataProximoConcurso": "14/12/2026",
+    "valorArrecadado": 4281867.0,
+    "valorEstimadoProximoConcurso": 3200000.0,
+    "valorAcumuladoProximoConcurso": 2546648.26,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 3, "valorPremio": 70001.1},
+     {"faixa": 3, "numeroDeGanhadores": 66, "valorPremio": 1988.67},
+     {"faixa": 4, "numeroDeGanhadores": 476, "valorPremio": 275.73},
+     {"faixa": 5, "numeroDeGanhadores": 3044, "valorPremio": 43.11},
+     {"faixa": 6, "numeroDeGanhadores": 12731, "valorPremio": 10.3},
+     {"faixa": 7, "numeroDeGanhadores": 0, "valorPremio": 0}
+    ]
+   }
+  },
+  {
+   "chave": "lotomania",
+   "registro": {
+    "numero": 3011,
+    "dataApuracao": "14/12/2026",
+    "numeroConcursoProximo": 3012,
+    "dataProximoConcurso": "16/12/2026",
+    "valorArrecadado": 4574256.0,
+    "valorEstimadoProximoConcurso": 4000000.0,
+    "valorAcumuladoProximoConcurso": 3253978.28,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 1, "valorPremio": 213533.59},
+     {"faixa": 3, "numeroDeGanhadores": 54, "valorPremio": 2471.45},
+     {"faixa": 4, "numeroDeGanhadores": 504, "valorPremio": 264.79},
+     {"faixa": 5, "numeroDeGanhadores": 3068, "valorPremio": 43.5},
+     {"faixa": 6, "numeroDeGanhadores": 13248, "valorPremio": 10.07},
+     {"faixa": 7, "numeroDeGanhadores": 0, "valorPremio": 0}
+    ]
+   }
+  },
+  {
+   "chave": "lotomania",
+   "registro": {
+    "numero": 3015,
+    "dataApuracao": "23/12/2026",
+    "numeroConcursoProximo": 3016,
+    "dataProximoConcurso": "28/12/2026",
+    "valorArrecadado": 6333171.0,
+    "valorEstimadoProximoConcurso": 8000000.0,
+    "valorAcumuladoProximoConcurso": 6829917.4,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 4, "valorPremio": 146483.85},
+     {"faixa": 3, "numeroDeGanhadores": 65, "valorPremio": 2842.72},
+     {"faixa": 4, "numeroDeGanhadores": 663, "valorPremio": 278.69},
+     {"faixa": 5, "numeroDeGanhadores": 3863, "valorPremio": 47.83},
+     {"faixa": 6, "numeroDeGanhadores": 17144, "valorPremio": 10.77},
+     {"faixa": 7, "numeroDeGanhadores": 0, "valorPremio": 0}
+    ]
+   }
+  },
+  {
+   "chave": "maismilionaria",
+   "registro": {
+    "numero": 414,
+    "dataApuracao": "09/12/2026",
+    "numeroConcursoProximo": 415,
+    "dataProximoConcurso": "11/12/2026",
+    "valorArrecadado": 11731254.0,
+    "valorEstimadoProximoConcurso": 124000000.0,
+    "valorAcumuladoProximoConcurso": 122919892.91,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 3, "numeroDeGanhadores": 3, "valorPremio": 145723.3},
+     {"faixa": 4, "numeroDeGanhadores": 22, "valorPremio": 8831.72},
+     {"faixa": 5, "numeroDeGanhadores": 92, "valorPremio": 2262.78},
+     {"faixa": 6, "numeroDeGanhadores": 1491, "valorPremio": 139.62},
+     {"faixa": 7, "numeroDeGanhadores": 1955, "valorPremio": 50.0},
+     {"faixa": 8, "numeroDeGanhadores": 15490, "valorPremio": 24.0},
+     {"faixa": 9, "numeroDeGanhadores": 16613, "valorPremio": 12.0},
+     {"faixa": 10, "numeroDeGanhadores": 123632, "valorPremio": 6.0}
+    ]
+   }
+  },
+  {
+   "chave": "maismilionaria",
+   "registro": {
+    "numero": 415,
+    "dataApuracao": "11/12/2026",
+    "numeroConcursoProximo": 416,
+    "dataProximoConcurso": "16/12/2026",
+    "valorArrecadado": 8158110.0,
+    "valorEstimadoProximoConcurso": 125000000.0,
+    "valorAcumuladoProximoConcurso": 123894721.82,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 1, "valorPremio": 157229.14},
+     {"faixa": 3, "numeroDeGanhadores": 6, "valorPremio": 20963.88},
+     {"faixa": 4, "numeroDeGanhadores": 28, "valorPremio": 4492.26},
+     {"faixa": 5, "numeroDeGanhadores": 67, "valorPremio": 2011.46},
+     {"faixa": 6, "numeroDeGanhadores": 1164, "valorPremio": 115.77},
+     {"faixa": 7, "numeroDeGanhadores": 1409, "valorPremio": 50.0},
+     {"faixa": 8, "numeroDeGanhadores": 12720, "valorPremio": 24.0},
+     {"faixa": 9, "numeroDeGanhadores": 11925, "valorPremio": 12.0},
+     {"faixa": 10, "numeroDeGanhadores": 104809, "valorPremio": 6.0}
+    ]
+   }
+  },
+  {
+   "chave": "maismilionaria",
+   "registro": {
+    "numero": 416,
+    "dataApuracao": "16/12/2026",
+    "numeroConcursoProximo": 417,
+    "dataProximoConcurso": "18/12/2026",
+    "valorArrecadado": 11783010.0,
+    "valorEstimadoProximoConcurso": 127000000.0,
+    "valorAcumuladoProximoConcurso": 125416665.74,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 3, "numeroDeGanhadores": 5, "valorPremio": 88370.38},
+     {"faixa": 4, "numeroDeGanhadores": 44, "valorPremio": 4463.15},
+     {"faixa": 5, "numeroDeGanhadores": 78, "valorPremio": 1888.25},
+     {"faixa": 6, "numeroDeGanhadores": 1378, "valorPremio": 152.68},
+     {"faixa": 7, "numeroDeGanhadores": 1839, "valorPremio": 50.0},
+     {"faixa": 8, "numeroDeGanhadores": 15585, "valorPremio": 24.0},
+     {"faixa": 9, "numeroDeGanhadores": 14428, "valorPremio": 12.0},
+     {"faixa": 10, "numeroDeGanhadores": 125984, "valorPremio": 6.0}
+    ]
+   }
+  },
+  {
+   "chave": "maismilionaria",
+   "registro": {
+    "numero": 417,
+    "dataApuracao": "18/12/2026",
+    "numeroConcursoProximo": 418,
+    "dataProximoConcurso": "23/12/2026",
+    "valorArrecadado": 9837390.0,
+    "valorEstimadoProximoConcurso": 129000000.0,
+    "valorAcumuladoProximoConcurso": 126582740.51,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 3, "numeroDeGanhadores": 8, "valorPremio": 42317.02},
+     {"faixa": 4, "numeroDeGanhadores": 14, "valorPremio": 10747.18},
+     {"faixa": 5, "numeroDeGanhadores": 197, "valorPremio": 818.31},
+     {"faixa": 6, "numeroDeGanhadores": 1470, "valorPremio": 109.66},
+     {"faixa": 7, "numeroDeGanhadores": 2163, "valorPremio": 50.0},
+     {"faixa": 8, "numeroDeGanhadores": 13300, "valorPremio": 24.0},
+     {"faixa": 9, "numeroDeGanhadores": 13710, "valorPremio": 12.0},
+     {"faixa": 10, "numeroDeGanhadores": 102758, "valorPremio": 6.0}
+    ]
+   }
+  },
+  {
+   "chave": "maismilionaria",
+   "registro": {
+    "numero": 418,
+    "dataApuracao": "23/12/2026",
+    "numeroConcursoProximo": 419,
+    "dataProximoConcurso": "27/12/2026",
+    "valorArrecadado": 13705182.0,
+    "valorEstimadoProximoConcurso": 130000000.0,
+    "valorAcumuladoProximoConcurso": 128226135.09,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 3, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 4, "numeroDeGanhadores": 32, "valorPremio": 21536.37},
+     {"faixa": 5, "numeroDeGanhadores": 113, "valorPremio": 2010.59},
+     {"faixa": 6, "numeroDeGanhadores": 1756, "valorPremio": 129.38},
+     {"faixa": 7, "numeroDeGanhadores": 2023, "valorPremio": 50.0},
+     {"faixa": 8, "numeroDeGanhadores": 18115, "valorPremio": 24.0},
+     {"faixa": 9, "numeroDeGanhadores": 17169, "valorPremio": 12.0},
+     {"faixa": 10, "numeroDeGanhadores": 149692, "valorPremio": 6.0}
+    ]
+   }
+  },
+  {
+   "chave": "megasena",
+   "registro": {
+    "numero": 3097,
+    "dataApuracao": "10/12/2026",
+    "numeroConcursoProximo": 3098,
+    "dataProximoConcurso": "13/12/2026",
+    "valorArrecadado": 28946130.0,
+    "valorEstimadoProximoConcurso": 12000000.0,
+    "valorAcumuladoProximoConcurso": 6591031.84,
+    "valorAcumuladoConcurso_0_5": 10664237.4,
+    "numeroConcursoFinal_0_5": 3100,
+    "valorAcumuladoConcursoEspecial": 179538429.28,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 38, "valorPremio": 23349.62},
+     {"faixa": 3, "numeroDeGanhadores": 2382, "valorPremio": 532.13}
+    ]
+   }
+  },
+  {
+   "chave": "megasena",
+   "registro": {
+    "numero": 3098,
+    "dataApuracao": "13/12/2026",
+    "numeroConcursoProximo": 3099,
+    "dataProximoConcurso": "15/12/2026",
+    "valorArrecadado": 38844918.0,
+    "valorEstimadoProximoConcurso": 16000000.0,
+    "valorAcumuladoProximoConcurso": 11124389.14,
+    "valorAcumuladoConcurso_0_5": 13497585.71,
+    "numeroConcursoFinal_0_5": 3100,
+    "valorAcumuladoConcursoEspecial": 181238438.28,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 42, "valorPremio": 26984.27},
+     {"faixa": 3, "numeroDeGanhadores": 2504, "valorPremio": 646.58}
+    ]
+   }
+  },
+  {
+   "chave": "megasena",
+   "registro": {
+    "numero": 3099,
+    "dataApuracao": "15/12/2026",
+    "numeroConcursoProximo": 3100,
+    "dataProximoConcurso": "01/01/2027",
+    "valorArrecadado": 35925480.0,
+    "valorEstimadoProximoConcurso": 1000000000.0,
+    "valorAcumuladoProximoConcurso": 198928671.22,
+    "valorAcumuladoConcurso_0_5": 198928671.22,
+    "numeroConcursoFinal_0_5": 3100,
+    "valorAcumuladoConcursoEspecial": 198928671.22,
+    "acumulado": false,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 1, "valorPremio": 15317036.35},
+     {"faixa": 2, "numeroDeGanhadores": 18, "valorPremio": 58231.21},
+     {"faixa": 3, "numeroDeGanhadores": 1883, "valorPremio": 795.2}
+    ]
+   }
+  },
+  {
+   "chave": "quina",
+   "registro": {
+    "numero": 7182,
+    "dataApuracao": "09/12/2026",
+    "numeroConcursoProximo": 7183,
+    "dataProximoConcurso": "10/12/2026",
+    "valorArrecadado": 8904891.0,
+    "valorEstimadoProximoConcurso": 8000000.0,
+    "valorAcumuladoProximoConcurso": 7061633.63,
+    "valorAcumuladoConcurso_0_5": 2749199.8,
+    "numeroConcursoFinal_0_5": 7185,
+    "valorAcumuladoConcursoEspecial": 2943250.22,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 80, "valorPremio": 5118.03},
+     {"faixa": 3, "numeroDeGanhadores": 5266, "valorPremio": 74.04},
+     {"faixa": 4, "numeroDeGanhadores": 104698, "valorPremio": 3.72}
+    ]
+   }
+  },
+  {
+   "chave": "quina",
+   "registro": {
+    "numero": 7183,
+    "dataApuracao": "10/12/2026",
+    "numeroConcursoProximo": 7184,
+    "dataProximoConcurso": "11/12/2026",
+    "valorArrecadado": 9535689.0,
+    "valorEstimadoProximoConcurso": 9200000.0,
+    "valorAcumuladoProximoConcurso": 8084674.79,
+    "valorAcumuladoConcurso_0_5": 3187646.01,
+    "numeroConcursoFinal_0_5": 7185,
+    "valorAcumuladoConcursoEspecial": 3381696.44,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 41, "valorPremio": 10693.81},
+     {"faixa": 3, "numeroDeGanhadores": 2488, "valorPremio": 167.83},
+     {"faixa": 4, "numeroDeGanhadores": 71093, "valorPremio": 5.87}
+    ]
+   }
+  },
+  {
+   "chave": "quina",
+   "registro": {
+    "numero": 7184,
+    "dataApuracao": "11/12/2026",
+    "numeroConcursoProximo": 7185,
+    "dataProximoConcurso": "13/12/2026",
+    "valorArrecadado": 9728241.0,
+    "valorEstimadoProximoConcurso": 14000000.0,
+    "valorAcumuladoProximoConcurso": 12763319.64,
+    "valorAcumuladoConcurso_0_5": 12763319.64,
+    "numeroConcursoFinal_0_5": 7185,
+    "valorAcumuladoConcursoEspecial": 3828996.12,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 72, "valorPremio": 6212.5},
+     {"faixa": 3, "numeroDeGanhadores": 3963, "valorPremio": 107.49},
+     {"faixa": 4, "numeroDeGanhadores": 95723, "valorPremio": 4.45}
+    ]
+   }
+  },
+  {
+   "chave": "quina",
+   "registro": {
+    "numero": 7185,
+    "dataApuracao": "13/12/2026",
+    "numeroConcursoProximo": 7186,
+    "dataProximoConcurso": "14/12/2026",
+    "valorArrecadado": 11680452.0,
+    "valorEstimadoProximoConcurso": 15200000.0,
+    "valorAcumuladoProximoConcurso": 13956080.67,
+    "valorAcumuladoConcurso_0_5": 511183.3,
+    "numeroConcursoFinal_0_5": 7195,
+    "valorAcumuladoConcursoEspecial": 4340179.45,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 56, "valorPremio": 9128.28},
+     {"faixa": 3, "numeroDeGanhadores": 3987, "valorPremio": 122.1},
+     {"faixa": 4, "numeroDeGanhadores": 105531, "valorPremio": 4.61}
+    ]
+   }
+  },
+  {
+   "chave": "quina",
+   "registro": {
+    "numero": 7190,
+    "dataApuracao": "18/12/2026",
+    "numeroConcursoProximo": 7191,
+    "dataProximoConcurso": "19/12/2026",
+    "valorArrecadado": 5653554.0,
+    "valorEstimadoProximoConcurso": 1200000.0,
+    "valorAcumuladoProximoConcurso": 577318.32,
+    "valorAcumuladoConcurso_0_5": 2929424.64,
+    "numeroConcursoFinal_0_5": 7195,
+    "valorAcumuladoConcursoEspecial": 6758420.88,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 21, "valorPremio": 11782.01},
+     {"faixa": 3, "numeroDeGanhadores": 1621, "valorPremio": 145.36},
+     {"faixa": 4, "numeroDeGanhadores": 42404, "valorPremio": 5.55}
+    ]
+   }
+  },
+  {
+   "chave": "quina",
+   "registro": {
+    "numero": 7195,
+    "dataApuracao": "24/12/2026",
+    "numeroConcursoProximo": 7196,
+    "dataProximoConcurso": "27/12/2026",
+    "valorArrecadado": 7273695.0,
+    "valorEstimadoProximoConcurso": 6300000.0,
+    "valorAcumuladoProximoConcurso": 5500104.03,
+    "valorAcumuladoConcurso_0_5": 318325.99,
+    "numeroConcursoFinal_0_5": 7205,
+    "valorAcumuladoConcursoEspecial": 8334697.62,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 22, "valorPremio": 14469.36},
+     {"faixa": 3, "numeroDeGanhadores": 2490, "valorPremio": 121.75},
+     {"faixa": 4, "numeroDeGanhadores": 67133, "valorPremio": 4.51}
+    ]
+   }
+  },
+  {
+   "chave": "supersete",
+   "registro": {
+    "numero": 933,
+    "dataApuracao": "11/12/2026",
+    "numeroConcursoProximo": 934,
+    "dataProximoConcurso": "14/12/2026",
+    "valorArrecadado": 529770.0,
+    "valorEstimadoProximoConcurso": 1400000.0,
+    "valorAcumuladoProximoConcurso": 1254107.4,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 1, "valorPremio": 22160.49},
+     {"faixa": 3, "numeroDeGanhadores": 17, "valorPremio": 1862.22},
+     {"faixa": 4, "numeroDeGanhadores": 359, "valorPremio": 88.18},
+     {"faixa": 5, "numeroDeGanhadores": 3489, "valorPremio": 6.0}
+    ]
+   }
+  },
+  {
+   "chave": "supersete",
+   "registro": {
+    "numero": 934,
+    "dataApuracao": "14/12/2026",
+    "numeroConcursoProximo": 935,
+    "dataProximoConcurso": "16/12/2026",
+    "valorArrecadado": 583203.0,
+    "valorEstimadoProximoConcurso": 1450000.0,
+    "valorAcumuladoProximoConcurso": 1367001.97,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 3, "numeroDeGanhadores": 24, "valorPremio": 1439.96},
+     {"faixa": 4, "numeroDeGanhadores": 420, "valorPremio": 82.28},
+     {"faixa": 5, "numeroDeGanhadores": 4165, "valorPremio": 6.0}
+    ]
+   }
+  },
+  {
+   "chave": "supersete",
+   "registro": {
+    "numero": 935,
+    "dataApuracao": "16/12/2026",
+    "numeroConcursoProximo": 936,
+    "dataProximoConcurso": "18/12/2026",
+    "valorArrecadado": 617658.0,
+    "valorEstimadoProximoConcurso": 1600000.0,
+    "valorAcumuladoProximoConcurso": 1455508.72,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 1, "valorPremio": 24137.59},
+     {"faixa": 3, "numeroDeGanhadores": 36, "valorPremio": 957.84},
+     {"faixa": 4, "numeroDeGanhadores": 514, "valorPremio": 67.08},
+     {"faixa": 5, "numeroDeGanhadores": 4593, "valorPremio": 6.0}
+    ]
+   }
+  },
+  {
+   "chave": "supersete",
+   "registro": {
+    "numero": 938,
+    "dataApuracao": "23/12/2026",
+    "numeroConcursoProximo": 939,
+    "dataProximoConcurso": "28/12/2026",
+    "valorArrecadado": 749754.0,
+    "valorEstimadoProximoConcurso": 2000000.0,
+    "valorAcumuladoProximoConcurso": 1839968.68,
+    "valorAcumuladoConcurso_0_5": 0.0,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 3, "numeroDeGanhadores": 32, "valorPremio": 1307.89},
+     {"faixa": 4, "numeroDeGanhadores": 607, "valorPremio": 68.94},
+     {"faixa": 5, "numeroDeGanhadores": 5580, "valorPremio": 6.0}
+    ]
+   }
+  },
+  {
+   "chave": "timemania",
+   "registro": {
+    "numero": 2484,
+    "dataApuracao": "22/12/2026",
+    "numeroConcursoProximo": 2485,
+    "dataProximoConcurso": "24/12/2026",
+    "valorArrecadado": 1058837.5,
+    "valorEstimadoProximoConcurso": 1200000.0,
+    "valorAcumuladoProximoConcurso": 968459.02,
+    "valorAcumuladoConcurso_0_5": 968459.02,
+    "numeroConcursoFinal_0_5": 0,
+    "valorAcumuladoConcursoEspecial": 0.0,
+    "acumulado": true,
+    "indicadorConcursoEspecial": 1,
+    "listaRateioPremio": [
+     {"faixa": 1, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 2, "numeroDeGanhadores": 0, "valorPremio": 0},
+     {"faixa": 3, "numeroDeGanhadores": 52, "valorPremio": 1777.43},
+     {"faixa": 4, "numeroDeGanhadores": 1126, "valorPremio": 10.5},
+     {"faixa": 5, "numeroDeGanhadores": 10448, "valorPremio": 3.5},
+     {"faixa": 6, "numeroDeGanhadores": 2223, "valorPremio": 8.5}
+    ]
+   }
+  }
+ ]
+}

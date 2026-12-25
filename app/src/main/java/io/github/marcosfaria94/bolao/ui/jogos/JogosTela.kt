@@ -57,7 +57,13 @@ import io.github.marcosfaria94.bolao.domain.AgendaDaCaixa
 import io.github.marcosfaria94.bolao.domain.Modalidade
 import io.github.marcosfaria94.bolao.domain.ConcursoEspecial
 import io.github.marcosfaria94.bolao.domain.Especiais
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.Insights
+import io.github.marcosfaria94.bolao.ui.comum.AlcaLateral
 import io.github.marcosfaria94.bolao.ui.comum.Aviso
+import io.github.marcosfaria94.bolao.ui.comum.ItemDoMenuLateral
+import io.github.marcosfaria94.bolao.ui.comum.PainelLateral
+import io.github.marcosfaria94.bolao.ui.tema.AzulMarinho
 import io.github.marcosfaria94.bolao.ui.comum.PaddingTela
 import io.github.marcosfaria94.bolao.ui.tema.Dourado
 import io.github.marcosfaria94.bolao.ui.tema.corDestaque
@@ -79,6 +85,10 @@ import java.time.Instant
  * De 0.28 a 0.33, havendo um concurso especial com apostas abertas, ele era o concurso em destaque. Desde a 0.34
  * (pedido do usuário) tudo fica em ordem de k1, os especiais à parte junto com as modalidades ([Indices.opcoes]), e o
  * destaque é o de maior k1, com a tarja dourada "CONCURSO EM DESTAQUE"; todo especial tem o título "CONCURSO ESPECIAL".
+ *
+ * Desde a 0.46 (pedido do usuário) o menu lateral, pela alça "<" no meio da borda direita ([menuAberto], [aoMudarMenu]): a
+ * Calculadora ([abrirCalculadora]; até a 0.45, um botão na barra de cima) e as Estatísticas ([abrirEstatisticas]; até a 0.45,
+ * um ícone nos Detalhes de cada jogo), que começam escolhendo a modalidade.
  */
 @Composable
 fun JogosTela(
@@ -88,6 +98,10 @@ fun JogosTela(
     paraOTopo: Int = 0,
     abrirIndices: () -> Unit = {},
     abrirEspecial: (ConcursoEspecial, detalhes: Boolean) -> Unit = { _, _ -> },
+    menuAberto: Boolean = false,
+    aoMudarMenu: (Boolean) -> Unit = {},
+    abrirCalculadora: () -> Unit = {},
+    abrirEstatisticas: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val indices = remember { ctx.bolao.indices }
@@ -184,8 +198,20 @@ fun JogosTela(
         }
         // Consultando a Caixa: uma linha fininha no alto da lista.
         if (atualizando) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
+        if (menuAberto) {
+            PainelLateral(TITULO_DO_MENU_DOS_JOGOS, aoFechar = { aoMudarMenu(false) }) {
+                ItemDoMenuLateral(Icons.Outlined.Calculate, TITULO_CALCULADORA) { aoMudarMenu(false); abrirCalculadora() }
+                ItemDoMenuLateral(Icons.Outlined.Insights, TITULO_ESTATISTICAS) { aoMudarMenu(false); abrirEstatisticas() }
+            }
+        } else {
+            AlcaLateral(ABRIR_O_MENU_DOS_JOGOS, fundo = AzulMarinho, tinta = Dourado) { aoMudarMenu(true) }
+        }
     }
 }
+
+/** O menu lateral dos Jogos (desde a 0.46). */
+const val TITULO_DO_MENU_DOS_JOGOS = "Ferramentas"
+const val ABRIR_O_MENU_DOS_JOGOS = "Abrir as ferramentas"
 
 /** O título grande da tela Jogos (desde a 0.22). */
 const val TITULO_DOS_JOGOS = "Escolha um jogo"

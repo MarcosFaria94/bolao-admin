@@ -182,7 +182,7 @@ object IndiceK {
     ): Pair<Double, Map<Int, Double>> {
         val faixas = m.faixas.associateBy { it.faixa }
         val preco = m.preco
-        val bruto = preco * m.fracPremio * (1 - m.fracRgp)
+        val bruto = preco * m.fracPremioNo(numero) * (1 - m.fracRgp)
         var fixo = 0.0
         for (f in m.faixas) if (f.fixo) fixo += f.p * f.valor
         val base = (bruto - fixo) * n
@@ -245,7 +245,7 @@ object IndiceK {
         val r = u.valorArrecadado
         var fixos = 0.0
         for (f in m.faixas) if (f.fixo) fixos += (gan[f.faixa] ?: 0) * f.valor
-        val base = r * m.fracPremio * (1 - m.fracRgp) - fixos
+        val base = r * m.fracPremioNo(u.numero) * (1 - m.fracRgp) - fixos
         return m.faixas.filter { it.herdaMesmaFaixa && (gan[it.faixa] ?: 0) == 0 }.associate { it.faixa to it.fracaoNo(u.numero) * base }
     }
 

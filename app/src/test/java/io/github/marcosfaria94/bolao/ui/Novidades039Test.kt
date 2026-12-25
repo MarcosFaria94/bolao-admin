@@ -1,6 +1,5 @@
 package io.github.marcosfaria94.bolao.ui
 
-import androidx.compose.ui.graphics.Color
 import io.github.marcosfaria94.bolao.domain.Calculadora
 import io.github.marcosfaria94.bolao.domain.Modalidade
 import io.github.marcosfaria94.bolao.domain.NumerosNotaveis
@@ -9,13 +8,6 @@ import io.github.marcosfaria94.bolao.domain.TIMES
 import io.github.marcosfaria94.bolao.domain.timeDoCoracao
 import io.github.marcosfaria94.bolao.domain.indices.ParametrosK
 import io.github.marcosfaria94.bolao.ui.aposta.nomeDoTimeSorteado
-import io.github.marcosfaria94.bolao.ui.caixa.COR_DO_COOKIE
-import io.github.marcosfaria94.bolao.ui.caixa.PosicaoDoCookie
-import io.github.marcosfaria94.bolao.ui.caixa.corDoCadeado
-import io.github.marcosfaria94.bolao.ui.caixa.corDoCss
-import io.github.marcosfaria94.bolao.ui.caixa.corDoIconeDoCadeado
-import io.github.marcosfaria94.bolao.ui.caixa.lerCookie
-import io.github.marcosfaria94.bolao.ui.caixa.lugarDoCadeado
 import io.github.marcosfaria94.bolao.ui.jogos.TECLAS_INOCUAS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -26,7 +18,7 @@ import java.io.File
 import java.util.zip.GZIPInputStream
 import kotlin.math.abs
 
-/** Os pedidos da 0.39: k1 sem o IPCA, o cadeado espelhado ao ícone dos cookies, só o lote na Caixa, Times notáveis, seletor, "~". */
+/** Os pedidos da 0.39: k1 sem o IPCA, só o lote na Caixa, Times notáveis, seletor, "~" (o cadeado copiado do site saiu na 0.46). */
 class Novidades039Test {
 
     private fun arquivo(vararg caminhos: String): File = caminhos.map { File(it) }.first { it.exists() }
@@ -35,50 +27,12 @@ class Novidades039Test {
     fun vendasDeNovoComoNa13() {
         val atual = ParametrosK.ler(arquivo("src/main/assets/parametros_k.json", "app/src/main/assets/parametros_k.json").readText())
         val v13 = ParametrosK.ler(arquivo("src/test/resources/parametros_k_v1_3.json", "app/src/test/resources/parametros_k_v1_3.json").readText())
-        assertEquals("1.5", atual.versao)
+        assertEquals("1.6", atual.versao)
         assertNull(atual.correcao)
-        // O modelo de vendas e as regras: iguais aos da 1.3.
-        assertEquals(v13.modalidades, atual.modalidades)
+        // O modelo de vendas e as regras: iguais aos da 1.3, menos a fatia dos prêmios (desde a 1.6, a da MP 1.407).
+        assertEquals(v13.modalidades, atual.modalidades.mapValues { (_, m) -> m.copy(fracPremio = m.fracPremioNo(1), fracPremioAnteriores = emptyList()) })
         assertEquals(v13.irAliquota, atual.irAliquota, 0.0)
         assertEquals(v13.limiteIsencao, atual.limiteIsencao, 0.0)
-    }
-
-    @Test
-    fun cookieECadeado() {
-        // O JSON novo do script (com a altura, o lado, a cor e a opacidade) e o antigo (só x, topo e largura).
-        val c = lerCookie("{\"x\":0.13,\"topo\":0.9,\"largura\":0.12,\"altura\":0.06,\"direita\":false,\"cor\":\"rgba(21, 89, 163, 0.5)\",\"opacidade\":0.8}")!!
-        assertEquals(false, c.direita)
-        assertEquals(0x801559A3.toInt(), c.cor)
-        assertEquals(0.8f, c.opacidade, 1e-6f)
-        assertEquals(PosicaoDoCookie(0.9f, 0.85f, 0.1f), lerCookie("{\"x\":0.9,\"topo\":0.85,\"largura\":0.1}"))
-        assertNull(lerCookie("{\"x\":0.9,\"topo\":0.85,\"largura\":0.1,\"cor\":null}")?.cor)
-        assertEquals(0xFF0056A7.toInt(), corDoCss("rgb(0, 86, 167)"))
-        assertNull(corDoCss("transparent"))
-        // Sem achar o ícone: o espelho do que se viu no site (47dp a 27dp da borda e de baixo).
-        val d = 3f
-        val semCookie = lugarDoCadeado(null, 1140f, 2000f, d)
-        // Desde a 0.45 o cadeado tem 72% do ícone, com o meio no mesmo lugar.
-        assertEquals(47f * 0.72f * d, semCookie.tamanho, 0.01f)
-        assertEquals((27f + 47f * 0.14f) * d, semCookie.direita, 0.01f)
-        assertEquals((27f + 47f * 0.14f) * d, semCookie.baixo, 0.01f)
-        // O ícone à esquerda (a 81px da borda, 141px de largura e de altura, 81px acima do fim da página): espelhado.
-        val largura = 1140f
-        val altura = 2000f
-        val esquerda = PosicaoDoCookie(x = (81f + 70.5f) / largura, topo = (2000f - 81f - 141f) / altura, largura = 141f / largura, altura = 141f / altura, direita = false)
-        val espelho = lugarDoCadeado(esquerda, largura, altura, d)
-        assertEquals(141f * 0.72f, espelho.tamanho, 0.5f)
-        assertEquals(81f + 141f * 0.14f, espelho.direita, 0.5f)
-        assertEquals(81f + 141f * 0.14f, espelho.baixo, 0.5f)
-        // O ícone à direita (outro site): desde a 0.44 o cadeado fica logo à esquerda dele, na mesma altura (era logo acima).
-        val direita = esquerda.copy(x = 1f - (81f + 70.5f) / largura, direita = true)
-        val aoLado = lugarDoCadeado(direita, largura, altura, d)
-        assertEquals(81f + 141f + 8f * d, aoLado.direita, 0.5f)
-        assertEquals(81f + 141f * 0.14f, aoLado.baixo, 0.5f)
-        // A cor: a do ícone (com a opacidade); sem ela, o azul a 50% da foto; o ícone branco, num fundo claro azul-noite.
-        assertEquals(Color(COR_DO_COOKIE), corDoCadeado(null))
-        assertEquals(0.4f, corDoCadeado(c.copy(cor = 0xFF0056A7.toInt(), opacidade = 0.4f)).alpha, 0.01f)
-        assertEquals(Color.White, corDoIconeDoCadeado(corDoCadeado(null)))
-        assertEquals(Color(0xFF13294B), corDoIconeDoCadeado(Color(0xFFF5F5F5)))
     }
 
     // A faixa do carrinho (tituloDoCarrinho) saiu na 0.44: a aposta que entra no carrinho já fica confirmada.

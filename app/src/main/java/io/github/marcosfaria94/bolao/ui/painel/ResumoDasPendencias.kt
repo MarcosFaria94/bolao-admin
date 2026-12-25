@@ -4,7 +4,7 @@ import io.github.marcosfaria94.bolao.data.Estado
 import io.github.marcosfaria94.bolao.data.Operacoes
 import io.github.marcosfaria94.bolao.data.Pendencia
 import io.github.marcosfaria94.bolao.data.Pendencias
-import io.github.marcosfaria94.bolao.ui.caixa.ROTA_MENU_EFETIVAR
+import io.github.marcosfaria94.bolao.ui.caixa.ROTA_EFETIVAR
 
 /** Os tipos de pendência do resumo do Painel de Jogos, na ordem em que aparecem. */
 enum class TipoDoResumo(val rotulo: String) {
@@ -12,8 +12,8 @@ enum class TipoDoResumo(val rotulo: String) {
     // usuário): ficam no botão "Rascunhos" do Painel, perto dos jogos favoritos.
     /**
      * As apostas registradas que falta efetivar no site (desde a 0.44, "Apostas não efetivadas", pedido do usuário; de 0.36
-     * a 0.43, "A confirmar"; até a 0.35 contavam em "Sem comprovante"). Desde a 0.45 abre a Loteria com o menu aberto e o
-     * "Efetivar apostas" em destaque ([ROTA_MENU_EFETIVAR]); antes, os Comprovantes.
+     * a 0.43, "A confirmar"; até a 0.35 contavam em "Sem comprovante"). Desde a 0.46 abre a Loteria com o botão
+     * "Efetivar apostas" em destaque ([ROTA_EFETIVAR]); antes, os Comprovantes.
      */
     CONFIRMAR("Apostas não efetivadas"),
     /** Desde a 0.36, só os rateios esperando os Pix. */
@@ -46,7 +46,7 @@ fun resumoDasPendencias(e: Estado, pendencias: List<Pendencia>): List<ItemDoResu
     val conferir = if (e.individual) 0 else Operacoes.apostasParaConferir(e).size + Operacoes.rateiosParaConferir(e).size
     val envios = porTipo[Pendencia.Tipo.ENVIO].orEmpty()
     return listOfNotNull(
-        ItemDoResumo(TipoDoResumo.CONFIRMAR, aConfirmar, ROTA_MENU_EFETIVAR).takeIf { aConfirmar > 0 },
+        ItemDoResumo(TipoDoResumo.CONFIRMAR, aConfirmar, ROTA_EFETIVAR).takeIf { aConfirmar > 0 },
         ItemDoResumo(TipoDoResumo.SEM_COMPROVANTE, semComprovante, comprovantes).takeIf { semComprovante > 0 },
         ItemDoResumo(TipoDoResumo.CONFERIR, conferir, comprovantes).takeIf { conferir > 0 },
         envios.takeIf { it.isNotEmpty() }?.let { ItemDoResumo(TipoDoResumo.ENVIAR, it.size, if (it.size == 1) it.single().destino else comprovantes) },

@@ -18,7 +18,7 @@ import io.github.marcosfaria94.bolao.domain.Efetivacao.Situacao
 import io.github.marcosfaria94.bolao.domain.Modalidade
 import io.github.marcosfaria94.bolao.domain.Transcricao
 import io.github.marcosfaria94.bolao.domain.Volante
-import io.github.marcosfaria94.bolao.ui.caixa.nomeDoItemDeEfetivar
+import io.github.marcosfaria94.bolao.ui.caixa.nomeDoBotaoDeEfetivar
 import io.github.marcosfaria94.bolao.ui.jogos.nomeDaModalidadeNaCalculadora
 import io.github.marcosfaria94.bolao.ui.jogos.nomeDoPasso
 import org.junit.Assert.assertEquals
@@ -248,9 +248,9 @@ class Novidades042Test {
         assertEquals("2 de 3 marcadas · R$ 12,00", Efetivacao.resumo(lista, setOf("a2", "a3")))
         assertEquals("Efetivar 1 aposta", Efetivacao.textoDoBotao(1))
         assertEquals("Efetivar 3 apostas", Efetivacao.textoDoBotao(3))
-        // Desde a 0.45, o item do menu do app (era o botão da prancheta).
-        assertEquals("Efetivar apostas: 3 para efetivar", nomeDoItemDeEfetivar(3))
-        assertEquals("Efetivar apostas: nenhuma para efetivar", nomeDoItemDeEfetivar(0))
+        // O botão da Loteria (na 0.45, o item do menu do app).
+        assertEquals("Efetivar apostas: 3 para efetivar", nomeDoBotaoDeEfetivar(3))
+        assertEquals("Efetivar apostas: nenhuma para efetivar", nomeDoBotaoDeEfetivar(0))
     }
 
     @Test
@@ -275,9 +275,9 @@ class Novidades042Test {
         assertFalse(js.contains("Transcrever de novo"))
         val sessao = arquivo("src/main/assets/caixa/sessao.js", "app/src/main/assets/caixa/sessao.js").readText()
         assertTrue(sessao.contains("'logado'") && sessao.contains("'deslogado'") && sessao.contains("'desconhecido'"))
-        val cookies = arquivo("src/main/assets/caixa/cookies.js", "app/src/main/assets/caixa/cookies.js").readText()
-        // Desde a 0.45 a prancheta saiu da página (o script só tira a que tiver ficado): o "Efetivar apostas" é do menu do app.
-        assertTrue(cookies.contains("bolao-efetivar") && !cookies.contains("BolaoCadeado.efetivar") && !cookies.contains("__bolaoEfetivarEstado"))
+        // Desde a 0.46 o app não desenha nada na página do site (o "Efetivar apostas" e o cadeado são só do app).
+        val pagina = arquivo("src/main/assets/caixa/pagina.js", "app/src/main/assets/caixa/pagina.js").readText()
+        assertTrue(pagina.contains("BolaoPagina.toque") && !pagina.contains("createElement"))
     }
 
     /**

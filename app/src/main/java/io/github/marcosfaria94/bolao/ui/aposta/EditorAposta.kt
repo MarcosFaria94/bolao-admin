@@ -721,10 +721,10 @@ fun SecaoVolante(
         val explicacao = if (individual) {
             "Desconta ${Dinheiro.rs(total)} do saldo. Dá para excluir " + (if (varias) "as apostas" else "a aposta") + " depois."
         } else if (varias) {
-            "Desconta ${Dinheiro.rs(total)} do saldo. Depois, efetive as apostas na aba Loteria (menu \"<\", \"Efetivar apostas\"): " +
+            "Desconta ${Dinheiro.rs(total)} do saldo. Depois, efetive as apostas na aba Loteria (botão \"Efetivar apostas\"): " +
                 "até lá, elas ainda podem ser descartadas."
         } else {
-            "Desconta ${Dinheiro.rs(r.valor)} do saldo. Depois, efetive a aposta na aba Loteria (menu \"<\", \"Efetivar apostas\"): " +
+            "Desconta ${Dinheiro.rs(r.valor)} do saldo. Depois, efetive a aposta na aba Loteria (botão \"Efetivar apostas\"): " +
                 "até lá, ela ainda pode ser descartada."
         }
         DialogoSimNao(
@@ -764,18 +764,18 @@ fun textoFaltaComprovante(numeros: List<Int>): String {
     val lista = numeros.sorted().map { "Nº$it" }
     val quais = if (lista.size == 1) "a aposta ${lista[0]}" else "as apostas " + lista.dropLast(1).joinToString(", ") + " e " + lista.last()
     val ela = if (lista.size == 1) "ela entra" else "elas entram"
-    return "Falta efetivar $quais: efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"). Quando $ela no carrinho do site, o app confirma sozinho."
+    return "Falta efetivar $quais: efetive na aba Loteria (botão \"Efetivar apostas\"). Quando $ela no carrinho do site, o app confirma sozinho."
 }
 
 /** O aviso do volante pronto, no bolão: registrar, fazer o jogo no site da Caixa e confirmar (desde a 0.36). */
 fun textoDoVolantePronto(apostas: Int, comEspelho: Boolean, concursos: Int): String =
     if (apostas > 1) {
-        "Registre as apostas e efetive na aba Loteria (menu \"<\", \"Efetivar apostas\")" +
+        "Registre as apostas e efetive na aba Loteria (botão \"Efetivar apostas\")" +
             (if (comEspelho) ", com a Aposta espelho" else "") +
             (if (concursos > 1) ", com a teimosinha de $concursos concursos" else "") +
             ": quando elas entram no carrinho do site, o app confirma sozinho."
     } else {
-        "Registre a aposta e efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"): quando ela entra no carrinho do site, o app confirma sozinho."
+        "Registre a aposta e efetive na aba Loteria (botão \"Efetivar apostas\"): quando ela entra no carrinho do site, o app confirma sozinho."
     }
 
 /** O botão que guarda o volante completo como rascunho e começa outro (desde a 0.44). */

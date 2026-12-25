@@ -30,8 +30,8 @@ class Novidades030Test {
     @Test
     fun biometriaNoCelular() {
         // A Biometria nos Ajustes, no grupo Celular (do app todo), entre as Notificações e o Backup; abre a tela dela.
-        assertEquals(listOf(SecaoAjuste.NOTIFICACOES, SecaoAjuste.BIOMETRIA, SecaoAjuste.BACKUP), SecaoAjuste.grupos(false).first { it.first == "CELULAR" }.second)
-        assertEquals(listOf(SecaoAjuste.NOTIFICACOES, SecaoAjuste.BIOMETRIA, SecaoAjuste.BACKUP), SecaoAjuste.grupos(true).first { it.first == "CELULAR" }.second)
+        assertEquals(listOf(SecaoAjuste.NOTIFICACOES, SecaoAjuste.BIOMETRIA, SecaoAjuste.PREENCHIMENTO, SecaoAjuste.BACKUP), SecaoAjuste.grupos(false).first { it.first == "CELULAR" }.second)
+        assertEquals(listOf(SecaoAjuste.NOTIFICACOES, SecaoAjuste.BIOMETRIA, SecaoAjuste.PREENCHIMENTO, SecaoAjuste.BACKUP), SecaoAjuste.grupos(true).first { it.first == "CELULAR" }.second)
         assertEquals(SecaoAjuste.BIOMETRIA, SecaoAjuste.de("biometria"))
         assertEquals("Biometria", SecaoAjuste.BIOMETRIA.titulo(false))
         assertEquals("ajustes/biometria", SecaoAjuste.BIOMETRIA.rota)

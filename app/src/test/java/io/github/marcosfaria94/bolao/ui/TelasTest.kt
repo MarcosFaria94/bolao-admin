@@ -355,7 +355,7 @@ class TelasTest {
         assertEquals("Notificações", SecaoAjuste.NOTIFICACOES.titulo(false))
         // Desde a 0.21 o Modo de teste saiu dos Ajustes (é uma sessão à parte, na tela das sessões).
         // Desde a 0.24 o Backup também fica no Celular; desde a 0.30, a Biometria.
-        assertEquals(listOf(SecaoAjuste.NOTIFICACOES, SecaoAjuste.BIOMETRIA, SecaoAjuste.BACKUP), SecaoAjuste.grupos(false).first { it.first == "CELULAR" }.second)
+        assertEquals(listOf(SecaoAjuste.NOTIFICACOES, SecaoAjuste.BIOMETRIA, SecaoAjuste.PREENCHIMENTO, SecaoAjuste.BACKUP), SecaoAjuste.grupos(false).first { it.first == "CELULAR" }.second)
         assertTrue(SecaoAjuste.grupos(true).none { SecaoAjuste.TESTE in it.second })
     }
 
@@ -407,7 +407,7 @@ class TelasTest {
         assertEquals(listOf(SecaoAjuste.MODO, SecaoAjuste.PARAMETROS), SecaoAjuste.grupos(true).first { it.first == "APOSTAS" }.second)
         // Desde a 0.32, o grupo Apoio (Doação e Contato) no fim.
         assertEquals(listOf("APOSTAS", "CELULAR", "FEEDBACK"), SecaoAjuste.grupos(true).map { it.first })
-        assertEquals(listOf(SecaoAjuste.NOTIFICACOES, SecaoAjuste.BIOMETRIA, SecaoAjuste.BACKUP), SecaoAjuste.grupos(true).first { it.first == "CELULAR" }.second)
+        assertEquals(listOf(SecaoAjuste.NOTIFICACOES, SecaoAjuste.BIOMETRIA, SecaoAjuste.PREENCHIMENTO, SecaoAjuste.BACKUP), SecaoAjuste.grupos(true).first { it.first == "CELULAR" }.second)
         assertEquals(listOf("BOLÃO (FORMAL)", "SEGURANÇA", "CELULAR", "FEEDBACK"), SecaoAjuste.grupos(false).map { it.first })
         // O endereço antigo do "Aporte e preços" (avisos de antes da 0.23) abre os Parâmetros.
         assertEquals(SecaoAjuste.PARAMETROS, SecaoAjuste.de("valores"))
@@ -469,9 +469,9 @@ class TelasTest {
             listOf(TipoDoResumo.CONFIRMAR to 1, TipoDoResumo.CONFERIR to 1, TipoDoResumo.ENVIAR to 1, TipoDoResumo.APORTE to 1),
             resumo.map { it.tipo to it.quantidade },
         )
-        // Cada quadrinho abre a tela que resolve: a Loteria com o menu (desde a 0.45; antes, os Comprovantes), os
+        // Cada quadrinho abre a tela que resolve: a Loteria com o botão de efetivar em destaque (até a 0.44, os Comprovantes), os
         // Comprovantes, o comprovante (um só), o aporte.
-        assertEquals(listOf("caixa?menu=efetivar", "comprovantes", "comprovante/c1", "aporte"), resumo.map { it.destino })
+        assertEquals(listOf("caixa?efetivar=destaque", "comprovantes", "comprovante/c1", "aporte"), resumo.map { it.destino })
         assertEquals(4, quantasPendencias(resumo))
         // Dois para enviar: os Comprovantes (que têm o "Enviar ao grupo").
         val c2 = c.copy(id = "c2", apostaId = "x")
@@ -744,11 +744,11 @@ class TelasTest {
         assertEquals(e.config.preco(Modalidade.QUINA), proxima.valor)
         // O aviso das apostas que falta confirmar, no alto do volante (desde a 0.36; antes, o comprovante que faltava).
         assertEquals(
-            "Falta efetivar a aposta Nº3: efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"). Quando ela entra no carrinho do site, o app confirma sozinho.",
+            "Falta efetivar a aposta Nº3: efetive na aba Loteria (botão \"Efetivar apostas\"). Quando ela entra no carrinho do site, o app confirma sozinho.",
             textoFaltaComprovante(listOf(3)),
         )
         assertEquals(
-            "Falta efetivar as apostas Nº3, Nº4 e Nº5: efetive na aba Loteria (menu \"<\", \"Efetivar apostas\"). Quando elas entram no carrinho do site, o app confirma sozinho.",
+            "Falta efetivar as apostas Nº3, Nº4 e Nº5: efetive na aba Loteria (botão \"Efetivar apostas\"). Quando elas entram no carrinho do site, o app confirma sozinho.",
             textoFaltaComprovante(listOf(5, 3, 4)),
         )
         // A confirmação do "Descartar tudo" dos Comprovantes (só os jogos, desde a 0.26).

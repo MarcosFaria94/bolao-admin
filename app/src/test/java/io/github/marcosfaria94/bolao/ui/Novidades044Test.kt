@@ -13,12 +13,9 @@ import io.github.marcosfaria94.bolao.domain.Modalidade
 import io.github.marcosfaria94.bolao.domain.PrecosDosConcursos
 import io.github.marcosfaria94.bolao.domain.Transcricao
 import io.github.marcosfaria94.bolao.ui.caixa.FimDoLote
-import io.github.marcosfaria94.bolao.ui.caixa.PosicaoDoCookie
 import io.github.marcosfaria94.bolao.ui.caixa.ROTULO_CAIXA
 import io.github.marcosfaria94.bolao.ui.caixa.TITULO_CAIXA
 import io.github.marcosfaria94.bolao.ui.caixa.ehParaBaixo
-import io.github.marcosfaria94.bolao.ui.caixa.lerCookie
-import io.github.marcosfaria94.bolao.ui.caixa.lugarDoCadeado
 import io.github.marcosfaria94.bolao.ui.caixa.mensagemDaPaginaQueNaoAbriu
 import io.github.marcosfaria94.bolao.ui.caixa.textoDoFimDoLote
 import io.github.marcosfaria94.bolao.ui.painel.ROTA_RASCUNHOS
@@ -184,14 +181,8 @@ class Novidades044Test {
         val doProximo = aposta("p", concurso = 7173)
         val registrada = aposta("x", numero = 1, concurso = 7172, registrada = true, pendente = false)
         val proximos = mapOf(Modalidade.QUINA to Operacoes.ProximoConcurso(7173, null, null))
-        // Desligado: nada sai (o rascunho passa para o próximo concurso, no atualizarConcursos). Desde a 0.45 o padrão é ligado.
-        assertTrue(Parametros().excluirRascunhosVencidos)
-        val desligado = estado(vencido, doProximo, registrada, parametros = Parametros(excluirRascunhosVencidos = false))
-        assertFalse(desligado.parametros.excluirRascunhosVencidos)
-        assertTrue(Operacoes.excluirRascunhosVencidos(desligado, proximos).second.isEmpty())
-        // Ligado: só o rascunho vencido sai.
-        val ligado = estado(vencido, doProximo, registrada, parametros = Parametros(excluirRascunhosVencidos = true))
-        val (depois, fora) = Operacoes.excluirRascunhosVencidos(ligado, proximos)
+        // Só o rascunho vencido sai (desde a 0.46 sempre; na 0.44 e na 0.45, um parâmetro).
+        val (depois, fora) = Operacoes.excluirRascunhosVencidos(estado(vencido, doProximo, registrada), proximos)
         assertEquals(listOf("v"), fora.map { it.id })
         assertEquals(listOf("p", "x"), depois.apostas.map { it.id })
         assertEquals("Rascunho da Quina excluído: o concurso 7172 já foi sorteado.", avisoDosRascunhosExcluidos(fora))
@@ -202,33 +193,12 @@ class Novidades044Test {
     fun botoesDaPaginaDaLoteria() {
         assertEquals("Loteria", ROTULO_CAIXA)
         assertEquals("Loteria", TITULO_CAIXA)
-        val d = 3f
-        val largura = 1140f
-        val altura = 2000f
-        // O ícone dos cookies à esquerda (81 px da borda e de baixo, 141 px): o cadeado espelhado, na mesma altura e tamanho.
-        val esquerda = PosicaoDoCookie(x = (81f + 70.5f) / largura, topo = (2000f - 81f - 141f) / altura, largura = 141f / largura, altura = 141f / altura, direita = false)
-        val l = lugarDoCadeado(esquerda, largura, altura, d)
-        // Desde a 0.45, 72% do ícone, com o meio no mesmo lugar.
-        assertEquals(141f * 0.72f, l.tamanho, 0.5f)
-        assertEquals(81f + 141f * 0.14f, l.direita, 0.5f)
-        assertEquals(81f + 141f * 0.14f, l.baixo, 0.5f)
-        // Sem o ícone (o JSON do script sem ele): o canto (47dp a 27dp).
-        val semIcone = lerCookie("{\"x\":1,\"topo\":1,\"largura\":0,\"cadeado\":true,\"semCookie\":true}")!!
-        assertTrue(semIcone.naPagina)
-        assertEquals(47f * 0.72f * d, lugarDoCadeado(semIcone, largura, altura, d).tamanho, 0.01f)
         // Puxar para baixo: bem mais para baixo que para os lados.
         assertTrue(ehParaBaixo(5f, 40f))
         assertFalse(ehParaBaixo(40f, 30f))
         assertFalse(ehParaBaixo(0f, -40f))
-        // O script da página: sem mover o ícone, com a prancheta, o toque no alto e os botões sempre na página.
-        val js = arquivo("src/main/assets/caixa/cookies.js", "app/src/main/assets/caixa/cookies.js").readText()
-        assertFalse(js.contains("passarParaADireita"))
-        // Desde a 0.45 sem a prancheta (o "Efetivar apostas" foi para o menu do app) e com o cadeado menor.
-        assertTrue(js.contains("BolaoCadeado.toque") && !js.contains("PRANCHETA") && js.contains("ESCALA = 0.72") && js.contains("semCookie") && js.contains("__bolaoDepois"))
-        // A barra de cima: o recarregar na Loteria, a calculadora só nos Jogos, o cadeado que se abre ao sair pela barra.
+        // A barra de cima: o cadeado que se abre ao sair pela barra de baixo (o recarregar e a calculadora saíram dela na 0.46).
         val raiz = arquivo("src/main/java/io/github/marcosfaria94/bolao/ui/AppRaiz.kt", "app/src/main/java/io/github/marcosfaria94/bolao/ui/AppRaiz.kt").readText()
-        assertTrue(raiz.contains("RECARREGAR_A_PAGINA"))
-        assertTrue(raiz.contains("if (abaAtual == Aba.JOGOS) BotaoDaCalculadora"))
         assertTrue(raiz.contains("caixa.abrirCadeado()"))
         assertTrue(raiz.contains("caixa.aoPuxar"))
     }

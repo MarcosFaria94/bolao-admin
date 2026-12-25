@@ -113,11 +113,12 @@ fun rotaDasEstatisticas(m: Modalidade, especial: Int?, concurso: Int?): String =
 fun temEstatisticas(m: Modalidade): Boolean = m != Modalidade.FEDERAL
 
 /**
- * A tela das Estatísticas (desde a 0.37; desde a 0.38 pelo ícone no canto direito da barra dos Detalhes): no alto a tarja
+ * A tela das Estatísticas (desde a 0.37; desde a 0.46 pelo menu lateral dos Jogos, com a escolha da modalidade
+ * ([EscolhaDasEstatisticas]); de 0.38 a 0.45, por um ícone na barra dos Detalhes): no alto a tarja
  * da modalidade (ou a do especial) e, cada um num cartão que começa fechado, abre trazendo-se para a tela e fecha com um
  * toque (como os dos Detalhes): os Concursos notáveis ([ConcursosNotaveis]: os que soltaram o prêmio principal), desde a
  * 0.38 os Números notáveis ([NumerosNotaveis], com os Times, Meses, Trevos ou Resultados notáveis) e os Prêmios típicos. Na página de um especial, só os especiais da época dele; na da modalidade, só os regulares.
- * [concurso]: o concurso que estava nos Detalhes (a coluna dos Prêmios típicos; 0 = o último).
+ * [concurso]: o da coluna dos Prêmios típicos (0 = o último).
  */
 @Composable
 fun EstatisticasTela(m: Modalidade, especial: Int?, concurso: Int?) {

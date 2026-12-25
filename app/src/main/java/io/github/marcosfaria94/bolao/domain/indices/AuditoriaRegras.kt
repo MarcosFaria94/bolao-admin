@@ -7,7 +7,8 @@ import kotlin.math.max
  * Auditoria das regras dos índices: depois de cada sorteio, refaz o rateio do concurso com as
  * regras do parametros_k.json e compara com o que a Caixa pagou em cada faixa.
  *
- * Regras (as mesmas do cálculo do k1): prêmio bruto = arrecadação × frac_premio × (1 − frac_rgp);
+ * Regras (as mesmas do cálculo do k1): prêmio bruto = arrecadação × frac_premio × (1 − frac_rgp), com a frac_premio que
+ * valia no concurso ([ModalidadeK.fracPremioNo]: 43,79% até a MP 1.407, de 10/12/2026, e 41,68% depois dela);
  * os prêmios fixos saem primeiro; o resto (a base) vai para as faixas de rateio, cada uma com a
  * sua fração. A faixa que não teve ganhador no concurso anterior passa o pote para a mesma faixa
  * (herança, quando o arquivo diz) e, na +Milionária, a faixa sem ganhador desce para a de baixo
@@ -55,7 +56,7 @@ object AuditoriaRegras {
 
         var fixos = 0.0
         for (f in m.faixas) if (f.fixo) fixos += (u.ganhadores[f.faixa] ?: 0) * f.valor
-        val base = u.valorArrecadado * m.fracPremio * (1 - m.fracRgp) - fixos
+        val base = u.valorArrecadado * m.fracPremioNo(u.numero) * (1 - m.fracRgp) - fixos
         val heranca = anterior?.let { IndiceK.herancaFaixas(m, it) }.orEmpty()
 
         // Pote bruto de cada faixa de rateio, com a herança e a cascata.

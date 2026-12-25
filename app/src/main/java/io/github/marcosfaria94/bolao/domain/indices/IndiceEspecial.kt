@@ -20,6 +20,9 @@ import kotlin.math.abs
  * usuário: "percentil 50 ou média simples"); de 0.33 a 0.37 era a média ponderada (o mais novo pesava 5, até 1). A
  * mediana não se deixa levar por um ano fora do comum (um rateio esquisito, um ano de venda muito baixa). O retorno é
  * uma razão (o que pagou ÷ o que arrecadou, no mesmo concurso): a inflação não mexe nele.
+ *
+ * Desde a 0.46, os especiais de antes da MP 1.407 (10/12/2026: a fatia dos prêmios caiu de 43,79% para 41,68% da
+ * arrecadação) entram na conta com a fatia de agora ([naRegraDeAgora]): a Mega da Virada de 2026 já é da regra nova.
  */
 object IndiceEspecial {
 
@@ -33,7 +36,7 @@ object IndiceEspecial {
     /** Até quantos dias da época do especial um concurso especial conta como do mesmo tipo. */
     const val DIAS_DA_EPOCA = 45
 
-    /** Um especial já sorteado na conta: o concurso, o dia do sorteio ("dd/mm/aaaa"), o k1 e o k2 dele (o retorno); [peso]: 1 (desde a 0.38, a mediana). */
+    /** Um especial já sorteado na conta: o concurso, o dia do sorteio ("dd/mm/aaaa"), o k1 e o k2 dele (o retorno, com a fatia de prêmios de agora); [peso]: 1 (desde a 0.38, a mediana). */
     data class Amostra(val numero: Int, val k1: Double, val k2: Double, val peso: Double, val data: String? = null)
 
     /** O k1 e o k2 estimados para o próximo especial, com os especiais que entraram na conta (o mais novo primeiro). */
@@ -59,6 +62,20 @@ object IndiceEspecial {
         val k1 = total / r.valorArrecadado
         if (k1 < RETORNO_MINIMO || k1 > RETORNO_MAXIMO) return null
         return k1 to frequente / r.valorArrecadado
+    }
+
+    /**
+     * O retorno ([k1], [k2]) do especial [r] refeito com a fatia de prêmios de agora ([ModalidadeK.fracPremio]) no lugar da
+     * que valia nele. Só a parte que vem da arrecadação do próprio concurso muda: o acumulado do ano e os prêmios fixos,
+     * não. O k1 perde a diferença das fatias (já sem o IR; as faixas isentas dão menos de 0,001 de erro) e o k2, a mesma
+     * proporção nas faixas de rateio frequentes.
+     */
+    fun naRegraDeAgora(m: ModalidadeK, k2PMinimo: Double, irAliquota: Double, r: RegistroK, k1: Double, k2: Double): Pair<Double, Double> {
+        val antes = m.fracPremioNo(r.numero)
+        val agora = m.fracPremio
+        if (antes <= 0 || antes == agora) return k1 to k2
+        val rateioFrequente = m.faixas.filter { it.rateio && it.p >= k2PMinimo }.sumOf { (r.ganhadores[it.faixa] ?: 0) * (r.premios[it.faixa] ?: 0.0) } / r.valorArrecadado
+        return (k1 - (antes - agora) * (1 - m.fracRgp) * (1 - irAliquota)) to (k2 - rateioFrequente * (1 - agora / antes))
     }
 
     /** O dia do sorteio do registro ("dd/mm/aaaa"); null sem a data. */
@@ -87,7 +104,7 @@ object IndiceEspecial {
             .filter { r -> epoca == null || dia(r)?.let { daEpoca(it, epoca) } ?: false }
             .distinctBy { it.numero }
             .sortedByDescending { it.numero }
-            .mapNotNull { r -> retorno(m, p.k2PMinimo, r)?.let { r to it } }
+            .mapNotNull { r -> retorno(m, p.k2PMinimo, r)?.let { (k1, k2) -> r to naRegraDeAgora(m, p.k2PMinimo, p.irAliquota, r, k1, k2) } }
             .take(quantos)
         if (validos.isEmpty()) return null
         val amostras = validos.map { (r, k) -> Amostra(r.numero, k.first, k.second, 1.0, r.dataApuracao) }

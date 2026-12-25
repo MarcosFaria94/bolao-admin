@@ -97,7 +97,11 @@ import io.github.marcosfaria94.bolao.notificacoes.AvisoDeEspeciais
 import io.github.marcosfaria94.bolao.notificacoes.Notificador
 import io.github.marcosfaria94.bolao.pdf.AuditoriaPdf
 import io.github.marcosfaria94.bolao.pdf.PdfsDoApp
+import androidx.compose.material.icons.outlined.Password
 import io.github.marcosfaria94.bolao.ui.atualizacao.AtualizacaoViewModel
+import io.github.marcosfaria94.bolao.ui.caixa.CredenciaisDaCaixa
+import io.github.marcosfaria94.bolao.ui.caixa.JanelaDoPreenchimento
+import io.github.marcosfaria94.bolao.ui.caixa.LOGIN_DA_CAIXA
 import io.github.marcosfaria94.bolao.ui.comum.CampoData
 import io.github.marcosfaria94.bolao.ui.comum.Compartilhar
 import io.github.marcosfaria94.bolao.ui.comum.CoresEmblema
@@ -151,6 +155,11 @@ enum class SecaoAjuste(val id: String) {
     NOTIFICACOES("notificacoes"),
     /** O bloqueio do app com a biometria (desde a 0.30, no grupo Celular): pedir ou não, e depois de quanto tempo fora. */
     BIOMETRIA("biometria"),
+    /**
+     * O CPF e a senha da conta da Caixa que o app põe sozinho na tela de entrar da Loteria (desde a 0.46 aqui, para mudar ou
+     * apagar: configurado, o item some do menu da Loteria). Abre uma janela por cima da lista.
+     */
+    PREENCHIMENTO("preenchimento"),
     /** Fora da lista desde a 0.26: o app confere sozinho, ao abrir, se há versão nova ([AtualizacaoViewModel]). */
     ATUALIZACAO("atualizacao"),
     TESTE("teste"),
@@ -164,8 +173,8 @@ enum class SecaoAjuste(val id: String) {
     CONTATO("contato"),
     ;
 
-    /** Abre uma tela própria (a Atualização e o Modo de teste agem ali mesmo, na lista). */
-    val temTela: Boolean get() = this != ATUALIZACAO && this != TESTE
+    /** Abre uma tela própria (a Atualização, o Modo de teste e o Preenchimento automático agem ali mesmo, na lista). */
+    val temTela: Boolean get() = this != ATUALIZACAO && this != TESTE && this != PREENCHIMENTO
 
     /** Título da tela (na barra de cima) e da linha da lista. */
     fun titulo(individual: Boolean): String = when (this) {
@@ -178,6 +187,7 @@ enum class SecaoAjuste(val id: String) {
         BACKUP -> "Backup"
         NOTIFICACOES -> "Notificações"
         BIOMETRIA -> "Biometria"
+        PREENCHIMENTO -> LOGIN_DA_CAIXA
         ATUALIZACAO -> "Atualização"
         TESTE -> "Modo de teste"
         EXTINCAO -> if (individual) "Apagar tudo" else "Extinção do Bolão"
@@ -217,7 +227,7 @@ enum class SecaoAjuste(val id: String) {
             },
             // Sem a Atualização desde a 0.26 (pedido do usuário): o app confere sozinho ao abrir e mostra a janela da versão nova.
             // A Biometria desde a 0.30 (pedido do usuário; antes o app sempre pedia, sem ajuste).
-            "CELULAR" to listOf(NOTIFICACOES, BIOMETRIA, BACKUP),
+            "CELULAR" to listOf(NOTIFICACOES, BIOMETRIA, PREENCHIMENTO, BACKUP),
             // Desde a 0.32 (pedido do usuário): a Doação (o "Apoie", que saiu do rodapé) e o Contato; desde a 0.33 o
             // grupo se chama FEEDBACK (era APOIO).
             GRUPO_FEEDBACK to listOf(DOACAO, CONTATO),
@@ -244,6 +254,7 @@ private fun iconeDoItem(s: SecaoAjuste): ImageVector = when (s) {
     SecaoAjuste.BACKUP -> Icons.Outlined.Backup
     SecaoAjuste.NOTIFICACOES -> Icons.Outlined.NotificationsActive
     SecaoAjuste.BIOMETRIA -> Icons.Outlined.Fingerprint
+    SecaoAjuste.PREENCHIMENTO -> Icons.Outlined.Password
     SecaoAjuste.ATUALIZACAO -> Icons.Outlined.SystemUpdate
     SecaoAjuste.TESTE -> Icons.Outlined.Science
     SecaoAjuste.EXTINCAO -> Icons.Outlined.DeleteForever
@@ -289,6 +300,11 @@ fun AjustesTela(estado: Estado, atualizacao: AtualizacaoViewModel, abrir: (Strin
     val bloqueio = remember(conferido) { Biometria.bloqueio(ctx) }
     val celularComBloqueio = remember(conferido) { Biometria.disponivel(ctx) }
     val individual = estado.individual
+    val escopo = rememberCoroutineScope()
+    val avisos = LocalAvisos.current
+    val credenciais = remember { CredenciaisDaCaixa(ctx) }
+    var preenchimentoAberto by remember { mutableStateOf(false) }
+    var preenchimentoLigado by remember(conferido) { mutableStateOf(credenciais.configuradas()) }
 
     fun situacao(s: SecaoAjuste): Pair<String, TomItem> = when (s) {
         SecaoAjuste.MODO -> "Individual" to TomItem.NORMAL
@@ -308,6 +324,7 @@ fun AjustesTela(estado: Estado, atualizacao: AtualizacaoViewModel, abrir: (Strin
             bloqueio.pedir -> "Ligada" to TomItem.NORMAL
             else -> "Desligada" to TomItem.NORMAL
         }
+        SecaoAjuste.PREENCHIMENTO -> (if (preenchimentoLigado) "Ligado" else "Desligado") to TomItem.NORMAL
         SecaoAjuste.ATUALIZACAO -> when {
             etapa is EtapaAtualizacao.Verificando -> "Verificando..." to TomItem.NORMAL
             (ultima?.codigo ?: 0) > Atualizador.versaoInstalada -> "Nova versão" to TomItem.DESTAQUE
@@ -325,6 +342,17 @@ fun AjustesTela(estado: Estado, atualizacao: AtualizacaoViewModel, abrir: (Strin
     // A Doação abre a janela do Apoie por cima da lista (desde a 0.37; até a 0.36 era uma tela).
     var apoieAberto by rememberSaveable { mutableStateOf(false) }
     if (apoieAberto) JanelaDoApoie(aoFechar = { apoieAberto = false })
+    // O CPF e a senha do preenchimento automático da Loteria (desde a 0.46).
+    if (preenchimentoAberto) {
+        JanelaDoPreenchimento(
+            credenciais,
+            aoAvisar = { aviso ->
+                preenchimentoLigado = credenciais.configuradas()
+                escopo.launch { avisos.showSnackbar(aviso) }
+            },
+            aoFechar = { preenchimentoAberto = false },
+        )
+    }
 
     /**
      * O que tocar na linha faz: abre a tela; os Integrantes abrem e fecham na lista; a Atualização
@@ -334,6 +362,7 @@ fun AjustesTela(estado: Estado, atualizacao: AtualizacaoViewModel, abrir: (Strin
         when (s) {
             SecaoAjuste.INTEGRANTES -> integrantesAbertos = !integrantesAbertos
             SecaoAjuste.DOACAO -> apoieAberto = true
+            SecaoAjuste.PREENCHIMENTO -> preenchimentoAberto = true
             SecaoAjuste.ATUALIZACAO -> atualizacao.verificar(manual = true)
             SecaoAjuste.TESTE -> if (!preparandoTeste) {
                 if (teste) ModoTeste.sair(ctx) else ModoTeste.entrar(ctx)
@@ -552,7 +581,7 @@ fun AjustesSecaoTela(estado: Estado, secao: SecaoAjuste, atualizacao: Atualizaca
                     SecaoAjuste.NOTIFICACOES -> NotificacoesDoApp(estado)
                     SecaoAjuste.BIOMETRIA -> BiometriaDoCelular()
                     // Ficam direto na lista (não têm tela).
-                    SecaoAjuste.ATUALIZACAO, SecaoAjuste.TESTE -> Unit
+                    SecaoAjuste.ATUALIZACAO, SecaoAjuste.TESTE, SecaoAjuste.PREENCHIMENTO -> Unit
                     SecaoAjuste.EXTINCAO -> Extincao(estado)
                     SecaoAjuste.DOACAO -> Apoie()
                     SecaoAjuste.CONTATO -> ContatoDoApp()
@@ -916,10 +945,14 @@ private fun Auditoria(estado: Estado) {
 /** Colunas da tabela de preços (10 modalidades = 4 + 4 + 2, a última linha no meio). */
 private const val COLUNAS_PRECOS = 4
 
+/** As modalidades da tabela de preços, da mais barata à mais cara (desde a 0.46, pedido do usuário); no empate, a ordem do app. */
+fun emOrdemDePreco(precos: (Modalidade) -> Long): List<Modalidade> =
+    Modalidade.ATIVAS.filter { !it.precoVariavel }.sortedWith(compareBy({ precos(it) }, { it.ordinal }))
+
 /** Tabela de preços: o selo de cada modalidade (desde a 0.27, no lugar da bola), o nome e o preço embaixo; tocar muda o preço. */
 @Composable
 internal fun GradePrecos(estado: Estado, aoEscolher: (Modalidade) -> Unit) {
-    val lista = Modalidade.ATIVAS.filter { !it.precoVariavel }
+    val lista = emOrdemDePreco { estado.config.preco(it) }
     Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         lista.chunked(COLUNAS_PRECOS).forEach { linha ->
             Row(Modifier.fillMaxWidth()) {

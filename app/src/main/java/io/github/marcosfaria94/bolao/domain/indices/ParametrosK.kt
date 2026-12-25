@@ -67,12 +67,22 @@ data class ModalidadeK(
     val chave: String,
     val nome: String,
     val preco: Double,
+    /** A fatia da arrecadação que vai para os prêmios (com o IR) na regra de agora. */
     val fracPremio: Double,
     val fracRgp: Double,
     val ordemCascata: List<Int>,
     val faixas: List<FaixaK>,
     val vendas: VendasK,
-)
+    /**
+     * As fatias que valeram antes da de agora: (até o concurso, fatia), desde a 0.46. A Medida Provisória 1.407, de
+     * 10/12/2026, baixou a fatia de 43,79% para 41,68%: os concursos de antes continuam na conta deles.
+     */
+    val fracPremioAnteriores: List<Pair<Int, Double>> = emptyList(),
+) {
+    /** A fatia dos prêmios no concurso [numero]: a da regra que valia nele. */
+    fun fracPremioNo(numero: Int): Double =
+        fracPremioAnteriores.sortedBy { it.first }.firstOrNull { numero <= it.first }?.second ?: fracPremio
+}
 
 /**
  * A correção monetária do modelo de vendas (só na 1.4 dos parâmetros, pedido do usuário na 0.38; desde a 1.5, na 0.39,
@@ -160,12 +170,7 @@ data class ParametrosK(
                         herdaMesmaFaixa = f.booleano("herda_mesma_faixa") ?: false,
                         cascata = f.booleano("cascata") ?: false,
                         valor = f.numOuNull("valor") ?: 0.0,
-                        fracoesAnteriores = f.lista("fracoes_anteriores").mapNotNull { e ->
-                            val h = e as? JsonObject ?: return@mapNotNull null
-                            val ate = h.inteiro("ate_concurso") ?: return@mapNotNull null
-                            val fr = h.numOuNull("fracao") ?: return@mapNotNull null
-                            ate to fr
-                        },
+                        fracoesAnteriores = lerAnteriores(f.lista("fracoes_anteriores")),
                     )
                 },
                 vendas = VendasK(
@@ -177,7 +182,16 @@ data class ParametrosK(
                     bReserva = v.num("b_reserva"),
                     sigmaLog = v.num("sigma_log"),
                 ),
+                fracPremioAnteriores = lerAnteriores(m.lista("fracoes_premio_anteriores")),
             )
+        }
+
+        /** [{"ate_concurso": 7184, "fracao": 0.4379}] em (até o concurso, fração). */
+        private fun lerAnteriores(lista: List<JsonElement>): List<Pair<Int, Double>> = lista.mapNotNull { e ->
+            val h = e as? JsonObject ?: return@mapNotNull null
+            val ate = h.inteiro("ate_concurso") ?: return@mapNotNull null
+            val fr = h.numOuNull("fracao") ?: return@mapNotNull null
+            ate to fr
         }
     }
 }

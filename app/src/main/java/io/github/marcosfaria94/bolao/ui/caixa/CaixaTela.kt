@@ -37,7 +37,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,14 +48,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +65,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,8 +77,6 @@ import androidx.compose.foundation.layout.offset
 import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.marcosfaria94.bolao.data.Downloads
@@ -98,8 +88,6 @@ import io.github.marcosfaria94.bolao.ui.comum.LocalAvisos
 import io.github.marcosfaria94.bolao.ui.comum.Icones
 import io.github.marcosfaria94.bolao.ui.comum.IndicadorDoPuxao
 import io.github.marcosfaria94.bolao.ui.comum.PuxaoAlemDaBorda
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -113,9 +101,9 @@ import kotlin.coroutines.resume
  * A tela da Caixa (desde a 0.31): o Loterias Online da Caixa dentro do app, pelo botão do trevo na barra de baixo.
  * Desde a 0.32 fica em terceiro na barra (Home, Jogos, Caixa, Ajustes); "caixa" é o endereço dela (abrir("caixa") vai
  * para ela). Na 0.36 e na 0.37 ela abria só pelo botão; desde a 0.38 (pedido do usuário) ela volta para a roda das abas
- * e tem o cadeado ([BotaoDoCadeado]; desde a 0.39 com o tamanho, a cor e a transparência do ícone dos cookies do site,
- * logo acima dele ou espelhado do outro lado): aberto, deslizar o dedo para os lados na página passa para a próxima
- * tela; fechado, o dedo fica todo com o site. Desde a 0.39 as apostas vão para o carrinho só pelo "Transcrever em lote".
+ * e tem o cadeado ([BotaoDoCadeado]): aberto, deslizar o dedo para os lados na página passa para a próxima
+ * tela; fechado, o dedo fica todo com o site. Desde a 0.46 o cadeado é só do app, com tamanho e lugar fixos. Desde a 0.39 as
+ * apostas vão para o carrinho só em lote (o "Efetivar apostas").
  */
 const val ROTA_CAIXA = "caixa"
 
@@ -125,32 +113,11 @@ const val TITULO_CAIXA = "Loteria"
 /** O nome do botão da barra de baixo (desde a 0.44; até a 0.43, "Caixa"). */
 const val ROTULO_CAIXA = "Loteria"
 
-/** O botão de recarregar da barra de cima (de volta desde a 0.44; saiu na 0.42). */
-const val RECARREGAR_A_PAGINA = "Recarregar a página"
-
-
 /** Quantas vezes o app pergunta ao script se ele terminou (de 300 em 300 ms: 45 segundos). */
 private const val PERGUNTAS = 150
 
 /** As fases do deslize para os lados na página, com o cadeado aberto (desde a 0.38): o valor é o arrasto (px) ou, no fim, a velocidade (px/s). */
 enum class FaseDoDeslize { COMECO, ARRASTO, FIM }
-
-/**
- * Onde ficou o ícone dos cookies do site (desde a 0.38), em frações da página: o meio dele, o alto, a largura e (desde a
- * 0.39) a altura (0 = igual à largura), se ficou à [direita], a [cor] de fundo dele (ARGB; null = não lida) e a
- * [opacidade] dele. [naPagina] (desde a 0.41): o script pôs o cadeado na própria página, copiado do ícone dos cookies
- * (o app não desenha o dele).
- */
-data class PosicaoDoCookie(
-    val x: Float,
-    val topo: Float,
-    val largura: Float,
-    val altura: Float = 0f,
-    val direita: Boolean = x >= 0.5f,
-    val cor: Int? = null,
-    val opacidade: Float = 1f,
-    val naPagina: Boolean = false,
-)
 
 /** O que o app lê para saber se o script terminou: o JSON da resposta, ou null. */
 private const val LER_RESPOSTA =
@@ -202,18 +169,11 @@ class NavegadorDaCaixa(private val contexto: Context) {
     /** As apostas que já foram para o carrinho do site (pelos ids). */
     val transcritas = mutableStateListOf<String>()
 
-    /**
-     * O menu do app na página (desde a 0.45, pedido do usuário: "crie um botão < no meio da página que abre um menu próprio"):
-     * aberto ou fechado e o item em [destaque] (ex.: [ITEM_EFETIVAR], quando a Loteria abre pela pendência "Apostas não
-     * efetivadas"; null = nenhum).
-     */
+    /** O menu do app na página (desde a 0.45, pela alça "<" no meio da borda direita): aberto ou fechado. */
     var menuAberto by mutableStateOf(false)
         private set
-    var destaque by mutableStateOf<String?>(null)
-        private set
 
-    fun abrirMenu(destacar: String? = null) {
-        destaque = destacar
+    fun abrirMenu() {
         podeVoltar = runCatching { web?.canGoBack() == true }.getOrDefault(false)
         podeAvancar = runCatching { web?.canGoForward() == true }.getOrDefault(false)
         menuAberto = true
@@ -222,8 +182,13 @@ class NavegadorDaCaixa(private val contexto: Context) {
     /** Fecha o menu na hora (sem animação: pedido do usuário, "ao clicar fora ou para recolher ele fecha instantaneamente"). */
     fun fecharMenu() {
         menuAberto = false
-        destaque = null
     }
+
+    /**
+     * O botão "Efetivar apostas" em destaque (desde a 0.46): a Loteria foi aberta pela pendência "Apostas não efetivadas"
+     * ([ROTA_EFETIVAR]). Sai ao tocar nele ou ao sair da Loteria.
+     */
+    var efetivarEmDestaque by mutableStateOf(false)
 
     /** O "Voltar" e o "Avançar" do menu valem (o site tem página antes ou depois). */
     var podeVoltar by mutableStateOf(false)
@@ -260,7 +225,7 @@ class NavegadorDaCaixa(private val contexto: Context) {
         usadaEm = agora
     }
 
-    /** O "Efetivar apostas" do menu verificando a sessão do site (o item mostra a roda). */
+    /** O "Efetivar apostas" verificando a sessão do site (o botão mostra a roda). */
     var verificandoParaEfetivar by mutableStateOf(false)
         private set
 
@@ -271,12 +236,13 @@ class NavegadorDaCaixa(private val contexto: Context) {
     var efetivacaoRapida = false
 
     /**
-     * O "Efetivar apostas" do menu (desde a 0.45; até a 0.44, o botão da prancheta na página). Pedido do usuário: "não vai
+     * O toque no botão "Efetivar apostas" ([BotaoDeEfetivar]; na 0.45, um item do menu). Pedido do usuário: "não vai
      * para a tela Efetivar apostas se não tiver apostas ou se não tiver logado: apenas retorna mensagem de erro". Com
-     * [rapida] (o parâmetro "Efetivação rápida"), a área abre já mandando todas para o carrinho.
+     * [rapida] (o parâmetro "Efetivação rápida"), a janela abre já mandando todas para o carrinho.
      */
     fun pedirEfetivacao(rapida: Boolean) {
         if (verificandoParaEfetivar) return
+        efetivarEmDestaque = false
         usou()
         if (pendentes <= 0) {
             fecharMenu()
@@ -296,25 +262,55 @@ class NavegadorDaCaixa(private val contexto: Context) {
         }
     }
 
-    /** O CPF e a senha do "Preenchimento rápido" (só neste celular, criptografados) e a janela que configura. */
+    /** O CPF e a senha do "Preenchimento automático" (só neste celular, criptografados) e a janela que configura. */
     val credenciais = CredenciaisDaCaixa(contexto)
     var configurandoPreenchimento by mutableStateOf(false)
 
-    /** O script do "Preenchimento rápido" (assets/caixa/preencher.js; desde a 0.45). */
+    /** O script do "Preenchimento automático" (assets/caixa/preencher.js). */
     private val scriptDoPreenchimento: String by lazy { contexto.assets.open("caixa/preencher.js").bufferedReader().use { it.readText() } }
 
+    private var login: Job? = null
+
+    /** O app pôs o CPF ou a senha guardados na tela de entrar (e, se a Caixa recusar, avisa). */
+    private var preencheu = false
+
     /**
-     * O "Preenchimento rápido" do menu (desde a 0.45, pedido do usuário: "ele preenche o CPF e senha que a pessoa configurou
-     * na página de Login da Caixa"): o script põe o [cpf] e a [senha] nos campos que estiverem na página; entrar continua
-     * com a pessoa (o app não toca no botão do site).
+     * O "Preenchimento automático" (desde a 0.46, pedido do usuário; na 0.45, por um toque no menu): numa página da própria
+     * Caixa, o app olha se ela é a tela de entrar e o que falta nela ("Informe seu CPF", depois "Informe sua senha") e põe o
+     * que está guardado; tocar em "Próximo" e "Entrar" continua com a pessoa. O CPF e a senha só vão para a página com a
+     * tela de entrar aberta e o campo vazio, um de cada vez. Se a Caixa recusar, o app avisa e não insiste.
      */
-    fun preencher(cpf: String, senha: String) {
-        usou()
-        val w = web ?: return
-        escopo.launch {
-            val js = "(" + scriptDoPreenchimento + ")(" + Transcricao.textoParaJavascript(cpf) + "," + Transcricao.textoParaJavascript(senha) + ")"
-            val r = runCatching { withTimeoutOrNull(3_000) { avaliar(w, js) } }.getOrNull()
-            aviso = mensagemDoPreenchimento(Transcricao.textoDoJavascript(r))
+    fun cuidarDoLogin() {
+        login?.cancel()
+        if (!credenciais.configuradas()) return
+        login = escopo.launch {
+            suspend fun rodar(w: WebView, cpf: String?, senha: String?): String? {
+                fun js(t: String?) = t?.let(Transcricao::textoParaJavascript) ?: "null"
+                val r = runCatching { withTimeoutOrNull(3_000) { avaliar(w, "(" + scriptDoPreenchimento + ")(" + js(cpf) + "," + js(senha) + ")") } }.getOrNull()
+                return Transcricao.textoDoJavascript(r)
+            }
+            var fora = 0
+            repeat(VEZES_DO_LOGIN) {
+                delay(ESPERA_DO_LOGIN_MS)
+                val w = web ?: return@launch
+                if (!ehPaginaDaCaixa(w.url)) return@launch
+                val falta = rodar(w, null, null)
+                when {
+                    falta == null || falta == LOGIN_FORA -> if (++fora >= VEZES_FORA_DO_LOGIN) return@launch
+                    falta == LOGIN_RECUSADO -> {
+                        if (preencheu) aviso = PREENCHIMENTO_RECUSADO
+                        preencheu = false
+                        return@launch
+                    }
+                    falta.isNotEmpty() -> {
+                        fora = 0
+                        val campos = falta.split(',')
+                        val feito = rodar(w, if (LOGIN_CPF in campos) credenciais.cpf() else null, if (LOGIN_SENHA in campos) credenciais.senha() else null)
+                        if (!feito.isNullOrEmpty() && feito != LOGIN_FORA) preencheu = true
+                    }
+                    else -> fora = 0
+                }
+            }
         }
     }
 
@@ -331,8 +327,6 @@ class NavegadorDaCaixa(private val contexto: Context) {
         destravada = !destravada
         prefs.edit().putBoolean(CADEADO_FECHADO, !destravada).apply()
         aviso = if (destravada) AVISO_CADEADO_ABERTO else AVISO_CADEADO_FECHADO
-        // O cadeado da página (desde a 0.41) troca o desenho também.
-        web?.evaluateJavascript("window.__bolaoCadeadoEstado&&window.__bolaoCadeadoEstado($destravada)", null)
     }
 
     /**
@@ -343,25 +337,13 @@ class NavegadorDaCaixa(private val contexto: Context) {
         if (destravada) return
         destravada = true
         prefs.edit().putBoolean(CADEADO_FECHADO, false).apply()
-        web?.evaluateJavascript("window.__bolaoCadeadoEstado&&window.__bolaoCadeadoEstado(true)", null)
     }
 
     /**
-     * A ponte do cadeado que fica dentro da página (desde a 0.41; assets/caixa/cookies.js): o toque nele chama
-     * [alternar] (na linha da ponte; a troca vai para a linha das telas) e o desenho pergunta se está [aberto]. A página só
-     * consegue abrir e fechar o cadeado (nada mais do app passa por aqui).
+     * A ponte da página com o app (assets/caixa/pagina.js): a página só consegue dizer se está no alto (até a 0.45 também
+     * abria e fechava o cadeado, que ficava desenhado dentro dela; desde a 0.46 ele é só do app).
      */
-    private inner class PonteDoCadeado {
-        @android.webkit.JavascriptInterface
-        fun aberto(): Boolean = destravada
-
-        @android.webkit.JavascriptInterface
-        fun alternar(): Boolean {
-            val novo = !destravada
-            principal.post { if (destravada != novo) alternarCadeado() }
-            return novo
-        }
-
+    private inner class PonteDaPagina {
         /**
          * O dedo encostou na página (desde a 0.44): [noTopo] = a página (e a parte rolável em que o dedo está) já está no
          * alto. Só assim puxar para baixo abre o Painel de Jogos (no meio da página, puxar para baixo rola o site).
@@ -394,8 +376,6 @@ class NavegadorDaCaixa(private val contexto: Context) {
      */
     fun podePuxar(tocouEm: Long): Boolean = aoPuxar != null && (toqueEm < tocouEm - 50 || toqueNoTopo)
 
-    private val principal = android.os.Handler(android.os.Looper.getMainLooper())
-
     /** Quem acompanha o deslize para os lados (a raiz, que move as abas); null = ninguém. */
     var aoDeslizar: ((FaseDoDeslize, Float) -> Unit)? = null
 
@@ -404,30 +384,15 @@ class NavegadorDaCaixa(private val contexto: Context) {
         aoDeslizar?.invoke(fase, valor)
     }
 
-    /** Onde ficou o ícone dos cookies do site (o cadeado vai logo acima); null = não achado (o cadeado fica no canto). */
-    var cookie by mutableStateOf<PosicaoDoCookie?>(null)
-        private set
-
     private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private var cookies: Job? = null
 
-    /** O script que leva o ícone dos cookies para a direita (assets/caixa/cookies.js). */
-    private val scriptDosCookies: String by lazy { contexto.assets.open("caixa/cookies.js").bufferedReader().use { it.readText() } }
+    /** O script que avisa, a cada toque, se a página está no alto (assets/caixa/pagina.js). */
+    private val scriptDaPagina: String by lazy { contexto.assets.open("caixa/pagina.js").bufferedReader().use { it.readText() } }
 
-    /** Leva o ícone dos cookies para a direita e lê onde ele ficou, algumas vezes (o site monta o botão depois de abrir). */
-    private fun cuidarDosCookies(w: WebView) {
-        cookies?.cancel()
-        cookies = escopo.launch {
-            for (espera in listOf(300L, 1_200L, 2_500L, 5_000L)) {
-                delay(espera)
-                runCatching { withTimeoutOrNull(2_000) { avaliar(w, scriptDosCookies) } }
-                val lido = runCatching { withTimeoutOrNull(2_000) { avaliar(w, "window.__bolaoCookie||null") } }.getOrNull()
-                // Desde a 0.44 o que a página diz vale sempre: sem os botões na página (null), o app desenha os dele. Até a
-                // 0.43 ficava a leitura de antes, e os botões sumiam quando o site redesenhava a página (nem os da página
-                // nem os do app apareciam).
-                cookie = Transcricao.textoDoJavascript(lido)?.let(::lerCookie)
-            }
-        }
+    /** Uma página nova do site (ou a mesma, com outro "#"): o aviso do toque e, na tela de entrar, o CPF e a senha. */
+    private fun cuidarDaPagina(w: WebView) {
+        w.evaluateJavascript(scriptDaPagina, null)
+        cuidarDoLogin()
     }
 
     private var web: WebView? = null
@@ -520,7 +485,7 @@ class NavegadorDaCaixa(private val contexto: Context) {
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
         }
-        addJavascriptInterface(PonteDoCadeado(), PONTE_DO_CADEADO)
+        addJavascriptInterface(PonteDaPagina(), PONTE_DA_PAGINA)
         webViewClient = Cliente()
         webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView, newProgress: Int) {
@@ -561,23 +526,21 @@ class NavegadorDaCaixa(private val contexto: Context) {
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             erro = null
             endereco = url
-            // Página nova (não só o "#"): os botões da página saem junto; até o script pôr os novos, o app mostra os dele.
-            cookie = null
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             endereco = url
             podeVoltar = view.canGoBack()
             podeAvancar = view.canGoForward()
-            // O site muda de página sem recarregar (só a parte depois do "#"): o ícone dos cookies de novo.
-            cuidarDosCookies(view)
+            // O site muda de página sem recarregar (só a parte depois do "#").
+            cuidarDaPagina(view)
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
             endereco = url
             if (erro == null && url?.startsWith("https://") == true) trocasParaHttps = 0
             runCatching { CookieManager.getInstance().flush() }
-            cuidarDosCookies(view)
+            cuidarDaPagina(view)
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -682,7 +645,7 @@ class NavegadorDaCaixa(private val contexto: Context) {
     var sessao by mutableStateOf(Efetivacao.Sessao.VERIFICANDO)
         internal set
 
-    /** Quantas apostas esperam o site (o número na alça e no "Efetivar apostas" do menu; desde a 0.45 a página não tem o botão). */
+    /** Quantas apostas esperam o site (o número no botão "Efetivar apostas"). */
     var pendentes by mutableIntStateOf(0)
         private set
 
@@ -941,83 +904,32 @@ fun mensagemDaPaginaQueNaoAbriu(nome: String, ondeFicou: String?): String =
 fun ehParaOsLados(dx: Float, dy: Float): Boolean = abs(dx) > 1.5f * abs(dy)
 
 /**
- * O JSON que o script dos cookies deixa na página ({x, topo, largura} e, desde a 0.39, altura, direita, cor e opacidade);
- * null se não der.
+ * O cadeado (desde a 0.46, só do app: tamanho e lugar fixos, seja qual for a página do site; até a 0.45 ele copiava o ícone dos
+ * cookies do site, e sumia ou mudava de tamanho junto com ele). O diâmetro é 44dp (pedido do usuário: "aumente o tamanho do
+ * cadeado"; na 0.45 eram 34dp), com o meio no mesmo lugar de antes: a 50,5dp da borda direita e de baixo, o espelho do ícone
+ * dos cookies, que o site põe à esquerda.
  */
-fun lerCookie(json: String): PosicaoDoCookie? = runCatching {
-    val o = kotlinx.serialization.json.Json.parseToJsonElement(json) as kotlinx.serialization.json.JsonObject
-    fun texto(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it !is kotlinx.serialization.json.JsonNull }?.content
-    fun f(k: String) = texto(k)!!.toFloat()
-    val x = f("x")
-    PosicaoDoCookie(
-        x = x,
-        topo = f("topo"),
-        largura = f("largura"),
-        altura = texto("altura")?.toFloatOrNull() ?: 0f,
-        direita = texto("direita")?.toBooleanStrictOrNull() ?: (x >= 0.5f),
-        cor = texto("cor")?.let(::corDoCss),
-        opacidade = texto("opacidade")?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f,
-        naPagina = texto("cadeado")?.toBooleanStrictOrNull() ?: false,
-    ).takeIf { it.x in 0f..1f && it.topo in 0f..1f }
-}.getOrNull()
+val TAMANHO_DO_CADEADO = 44.dp
+val MARGEM_DO_CADEADO = 28.5.dp
 
-/** "rgb(0, 86, 167)" ou "rgba(21, 89, 163, 0.5)" (a cor do CSS) em ARGB; null se não for uma dessas. */
-fun corDoCss(texto: String): Int? {
-    val m = Regex("""rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)""").matchEntire(texto.trim()) ?: return null
-    fun c(i: Int) = m.groupValues[i].toFloat().roundToInt().coerceIn(0, 255)
-    val a = m.groupValues[4].takeIf { it.isNotEmpty() }?.toFloat()?.let { (it * 255).roundToInt().coerceIn(0, 255) } ?: 255
-    return (a shl 24) or (c(1) shl 16) or (c(2) shl 8) or c(3)
-}
-
-/** O lugar do cadeado na página (px): o [tamanho] (o diâmetro), a distância da borda [direita] e a de [baixo]. */
-data class LugarDoCadeado(val tamanho: Float, val direita: Float, val baixo: Float)
-
-/**
- * Onde fica o cadeado (desde a 0.39, pedido do usuário: "se não der para os dois ficarem do lado direito, espelha eles,
- * com o mesmo alinhamento, tamanho e transparência"). Desde a 0.44 (pedido do usuário: "jogue o cookie pra esquerda... e
- * alinhe ele na mesma altura") o ícone dos cookies fica onde o site põe (à esquerda) e o cadeado fica sempre na mesma
- * altura dele, com o mesmo tamanho: com o ícone à esquerda, espelhado (a mesma distância da borda, do lado direito); com
- * o ícone à direita (outro site), logo à esquerda dele. Sem achar o ícone, o espelho do que se viu no site da Caixa (47dp,
- * a 27dp da borda e de baixo). [largura] e [altura]: o tamanho da página (px); [dp]: px por dp.
- */
-fun lugarDoCadeado(c: PosicaoDoCookie?, largura: Float, altura: Float, dp: Float): LugarDoCadeado {
-    // Desde a 0.45 (pedido do usuário: "diminua o botão do cadeado") o cadeado tem [ESCALA_DO_CADEADO] do ícone dos cookies,
-    // com o meio no mesmo lugar de antes.
-    if (c == null || c.largura <= 0f) {
-        val t = TAMANHO_DO_COOKIE * ESCALA_DO_CADEADO * dp
-        val m = (MARGEM_DO_COOKIE + TAMANHO_DO_COOKIE * (1 - ESCALA_DO_CADEADO) / 2) * dp
-        return LugarDoCadeado(t, m, m)
-    }
-    val larguraDoCookie = c.largura * largura
-    val alturaDoCookie = if (c.altura > 0f) c.altura * altura else larguraDoCookie
-    val inteiro = larguraDoCookie.coerceIn(32 * dp, 64 * dp)
-    val tamanho = inteiro * ESCALA_DO_CADEADO
-    val baixoDoCookie = altura - (c.topo * altura + alturaDoCookie)
-    val baixo = (baixoDoCookie + (alturaDoCookie - tamanho) / 2).coerceAtLeast(4 * dp)
-    return if (c.direita) {
-        val esquerdaDoCookie = c.x * largura - larguraDoCookie / 2
-        LugarDoCadeado(tamanho, (largura - esquerdaDoCookie + 8 * dp).coerceAtLeast(4 * dp), baixo)
-    } else {
-        val esquerdaDoCookie = c.x * largura - larguraDoCookie / 2
-        LugarDoCadeado(tamanho, (esquerdaDoCookie + (larguraDoCookie - tamanho) / 2).coerceAtLeast(4 * dp), baixo)
-    }
-}
-
-/** O cadeado em relação ao ícone dos cookies (desde a 0.45; até a 0.44, do mesmo tamanho). */
-const val ESCALA_DO_CADEADO = 0.72f
+/** A cor do cadeado e da alça na página (azul a 50%: sobre o branco dá o azul-claro do site, #8AACD1). */
+const val COR_DO_CADEADO = 0x801559A3.toInt()
 
 /** Quanto tempo a página fica parada antes de voltar para a inicial do site, quando a tela aparece de novo (desde a 0.45). */
 const val OCIOSIDADE_MS = 60_000L
 
-/** O ícone dos cookies como apareceu no site da Caixa (foto do usuário, 0.38): 47dp, a 27dp da borda e de baixo. */
-const val TAMANHO_DO_COOKIE = 47f
-const val MARGEM_DO_COOKIE = 27f
+/** O nome da ponte da página no JavaScript: window.BolaoPagina. */
+const val PONTE_DA_PAGINA = "BolaoPagina"
 
-/** A cor do ícone dos cookies como apareceu (azul a 50%: sobre o branco dá o azul-claro da foto, #8AACD1). */
-const val COR_DO_COOKIE = 0x801559A3.toInt()
-
-/** O nome da ponte do cadeado da página no JavaScript (desde a 0.41): window.BolaoCadeado. */
-const val PONTE_DO_CADEADO = "BolaoCadeado"
+/** O que o script do login responde (assets/caixa/preencher.js) e quanto o app espera e insiste nele. */
+private const val LOGIN_FORA = "fora"
+private const val LOGIN_RECUSADO = "recusado"
+private const val LOGIN_CPF = "cpf"
+private const val LOGIN_SENHA = "senha"
+private const val ESPERA_DO_LOGIN_MS = 700L
+/** Uns 6 segundos numa página que não é a de entrar (ela pode demorar a montar) e uns 5 minutos na de entrar. */
+private const val VEZES_FORA_DO_LOGIN = 9
+private const val VEZES_DO_LOGIN = 430
 
 /** A chave do cadeado nas preferências (desde a 0.38; true = fechado). */
 private const val CADEADO_FECHADO = "caixa_cadeado_fechado"
@@ -1057,13 +969,13 @@ fun CaixaTela(estado: Estado, navegador: NavegadorDaCaixa) {
     val pendentes = remember(estado) { Transcricao.emLote(estado, LocalDate.now(), emptyList()).flatMap { it.second } }
     val transcritas: List<String> = navegador.transcritas
     val noCarrinho = pendentes.filter { i -> i.ids.isNotEmpty() && i.ids.all { it in transcritas } }
-    // O botão "Efetivar apostas" (desde a 0.42) chama atenção com uma aposta ou mais por efetivar: a página fica sabendo.
+    // O botão "Efetivar apostas" chama atenção com uma aposta ou mais por efetivar.
     val porEfetivar = pendentes.size - noCarrinho.size
     LaunchedEffect(porEfetivar) { navegador.mostrarPendentes(porEfetivar) }
-    // O parâmetro "Efetivação rápida" (desde a 0.45) vale para o "Efetivar apostas" do menu.
+    // O parâmetro "Efetivação rápida" (desde a 0.45) vale para o botão "Efetivar apostas".
     SideEffect { navegador.efetivacaoRapida = estado.parametros.efetivacaoRapida }
     if (navegador.pedirEfetivar) {
-        AreaDeEfetivar(estado, navegador, aoFechar = { navegador.pedirEfetivar = false; navegador.efetivarJa = false })
+        JanelaDeEfetivar(estado, navegador, aoFechar = { navegador.pedirEfetivar = false; navegador.efetivarJa = false })
     }
     JanelaDoPreenchimentoDaLoteria(navegador)
 
@@ -1124,9 +1036,9 @@ fun PaginaFixaDaCaixa(navegador: NavegadorDaCaixa, puxao: PuxaoAlemDaBorda? = nu
             }
             navegador.erro?.let { ErroDaPagina(it, aoTentar = { navegador.recarregar() }, aoIrAoInicio = { navegador.paginaInicial() }) }
             if (navegador.erro == null) {
-                BotaoDoCadeado(navegador, medida)
-                // Desde a 0.45 o "Efetivar apostas" (a prancheta) saiu da página: fica no menu do app, que abre pela alça "<".
-                AlcaDoMenu(navegador, navegador.pendentes)
+                BotaoDoCadeado(navegador)
+                AlcaDoMenu(navegador)
+                BotaoDeEfetivar(navegador, navegador.pendentes)
             }
             if (navegador.menuAberto) MenuDaLoteria(navegador)
         }
@@ -1144,55 +1056,32 @@ fun PaginaFixaDaCaixa(navegador: NavegadorDaCaixa, puxao: PuxaoAlemDaBorda? = nu
 }
 
 /**
- * O cadeado da página da Caixa (desde a 0.38, pedido do usuário). Desde a 0.39 ele imita o ícone dos cookies do site: o
- * mesmo tamanho, a mesma cor e a mesma transparência; fica logo acima do ícone, quando o script conseguiu passá-lo para
- * a direita, ou espelhado do outro lado, na mesma altura ([lugarDoCadeado]). Tocar abre e fecha.
- *
- * Desde a 0.41 (pedido do usuário: "equivalentes em tamanho e transparência"; na foto o cadeado saía 1,3 vez maior e com
- * a metade da cor) o cadeado vai para dentro da própria página, desenhado pelo script com o tamanho, a cor, a sombra e a
- * transparência que o navegador dá ao ícone dos cookies ([PosicaoDoCookie.naPagina]). Este aqui fica só para quando o
- * ícone dos cookies não aparece.
+ * O cadeado da página da Loteria (desde a 0.38, pedido do usuário): tocar abre e fecha. Desde a 0.46 é sempre este, do app, por
+ * cima da página ([TAMANHO_DO_CADEADO]): o site não consegue mais escondê-lo nem mudar o tamanho dele.
  */
 @Composable
-private fun BoxScope.BotaoDoCadeado(navegador: NavegadorDaCaixa, medida: MedidaDaPagina) {
-    val densidade = LocalDensity.current
-    val c = navegador.cookie
-    if (c?.naPagina == true) return
-    val lugar = lugarDoCadeado(c, medida.largura.toFloat(), medida.altura.toFloat(), densidade.density)
-    val fundo = corDoCadeado(c)
+private fun BoxScope.BotaoDoCadeado(navegador: NavegadorDaCaixa) {
     val aberto = navegador.destravada
-    with(densidade) {
-        Surface(
-            onClick = { navegador.alternarCadeado() },
-            shape = CircleShape,
-            color = fundo,
-            contentColor = corDoIconeDoCadeado(fundo),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = lugar.direita.toDp(), bottom = lugar.baixo.toDp())
-                .size(lugar.tamanho.toDp())
-                .semantics { contentDescription = if (aberto) CADEADO_ABERTO else CADEADO_FECHADO_DESCRICAO },
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    if (aberto) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
-                    contentDescription = null,
-                    modifier = Modifier.size((lugar.tamanho * 0.5f).toDp()),
-                )
-            }
+    Surface(
+        onClick = { navegador.usou(); navegador.alternarCadeado() },
+        shape = CircleShape,
+        color = Color(COR_DO_CADEADO),
+        contentColor = Color.White,
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(end = MARGEM_DO_CADEADO, bottom = MARGEM_DO_CADEADO)
+            .size(TAMANHO_DO_CADEADO)
+            .semantics { contentDescription = if (aberto) CADEADO_ABERTO else CADEADO_FECHADO_DESCRICAO },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                if (aberto) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
+                contentDescription = null,
+                modifier = Modifier.size(TAMANHO_DO_CADEADO * 0.52f),
+            )
         }
     }
 }
-
-/** A cor do cadeado: a do ícone dos cookies (com a opacidade dele); sem a cor lida, a da foto ([COR_DO_COOKIE]). */
-fun corDoCadeado(c: PosicaoDoCookie?): Color {
-    val base = Color(c?.cor ?: COR_DO_COOKIE)
-    return base.copy(alpha = (base.alpha * (c?.opacidade ?: 1f)).coerceIn(0.15f, 1f))
-}
-
-/** O ícone branco, como o dos cookies; num fundo claro (o que aparece sobre o branco da página), azul-noite. */
-fun corDoIconeDoCadeado(fundo: Color): Color =
-    if (fundo.compositeOver(Color.White).luminance() > 0.75f) Color(0xFF13294B) else Color.White
 
 /**
  * O teclado está aberto (pela altura dele: zero com ele fechado ou enquanto o celular não informou; o "isImeVisible"

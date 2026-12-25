@@ -171,6 +171,16 @@ Os dados (integrantes, chaves Pix, saldo, comprovantes) ficam **só no celular**
 - O **desdobramento** pode partir dos números (todos os jogos de N números) ou dos prêmios (quantos prêmios numa faixa, se acertar — o antigo "quantidade de prêmios").
 - O **empacotamento** (o número de empacotamento D(v, k, t)): o máximo de jogos simples sem repetir nenhum grupo da menor faixa (na Mega, nenhuma quadra em dois jogos). Mostra o limite de Johnson (na Mega com os 60 números, 32.450), o limite contando só os grupos (32.509) e quantos jogos a calculadora consegue montar (20.425).
 
+## Índices com a regra nova dos prêmios, botão de efetivar e menu dos Jogos (desde a 0.46)
+
+- **Índices (k1 e k2)**: a Medida Provisória 1.407, de 10/12/2026, baixou a parte da arrecadação que vai para os prêmios de 43,79% para 41,68% (menos na Timemania), e o app avisava "Regras da Quina mudaram: os índices podem estar errados". A parte dos prêmios agora depende do concurso (`fracoes_premio_anteriores` no `parametros_k.json` 1.6): o último de cada jogo com a regra antiga foi achado refazendo o rateio pago pela Caixa, que bate no centavo. Os concursos especiais de antes entram na conta com a regra nova. Se a medida cair no Congresso, o aviso volta e basta acrescentar uma linha no arquivo.
+- **Cadeado da Loteria**: ele era desenhado dentro da página do site, copiando ao vivo o ícone dos cookies; quando o ícone animava, sumia ou era trocado, o cadeado mudava de tamanho ou desaparecia. Agora é só do app, com tamanho (44dp, maior) e lugar fixos.
+- **Efetivar apostas**: saiu do menu e virou um botão logo abaixo da alça **"<"**, com o número de apostas que esperam o site. Ele abre uma janela com um **cartão por modalidade**, a chave **Todos** já ligada; tocar no cartão tira ou põe a modalidade e a seta mostra as apostas, para escolher uma por uma. A pendência **Apostas não efetivadas** abre a Loteria com o botão em destaque.
+- **Preenchimento automático**: configurado uma vez, o app põe o CPF e depois a senha sozinho na tela de entrar da Caixa (só em páginas `https` de `caixa.gov.br`, só com o campo vazio; se a Caixa recusar, ele avisa e não insiste). Tocar em Próximo e Entrar continua com a pessoa. O item só aparece no menu da Loteria enquanto não está configurado; para mudar ou apagar, **Ajustes > Login da Caixa**.
+- **Barra de cima**: sem o recarregar na Loteria (fica no menu) e sem a calculadora nos Jogos.
+- **Menu dos Jogos**: a alça **"<"** na direita abre as **Ferramentas**: a **Calculadora** e as **Estatísticas**, que agora começam escolhendo a modalidade, como a calculadora (o ícone delas saiu dos Detalhes).
+- **Parâmetros**: o rascunho do concurso já sorteado é **sempre** excluído sozinho (o parâmetro saiu e a explicação está em **Permitir rascunhos**); os **preços da aposta simples** aparecem do mais barato ao mais caro.
+
 ## Menu da Loteria, rascunhos novos e efetivação rápida (desde a 0.45)
 
 - **Aviso dos concursos especiais**: a Quina Friday (concurso 7173) saía no celular como "Quina de São João", com o k1 dos especiais de junho. Agora o nome vem do concurso (ou "Concurso especial da Quina", fora da época do especial de sempre) e, fora da época, o aviso fica sem o k1.
