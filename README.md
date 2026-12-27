@@ -171,6 +171,11 @@ Os dados (integrantes, chaves Pix, saldo, comprovantes) ficam **só no celular**
 - O **desdobramento** pode partir dos números (todos os jogos de N números) ou dos prêmios (quantos prêmios numa faixa, se acertar — o antigo "quantidade de prêmios").
 - O **empacotamento** (o número de empacotamento D(v, k, t)): o máximo de jogos simples sem repetir nenhum grupo da menor faixa (na Mega, nenhuma quadra em dois jogos). Mostra o limite de Johnson (na Mega com os 60 números, 32.450), o limite contando só os grupos (32.509) e quantos jogos a calculadora consegue montar (20.425).
 
+## Jogos anteriores (desde a 0.47)
+
+- **Painel de Jogos**: embaixo de **MEUS JOGOS**, os botões ficam na ordem **Rascunhos**, **Jogos favoritos** e **Jogos anteriores** (novo), cada um com a quantidade.
+- **Jogos anteriores**: os jogos já sorteados, por concurso, o mais recente primeiro. A tela abre com **Todas modalidades**, **Todo período** e **Todo resultado** escolhidos; dá para filtrar por modalidade, por mês do sorteio e por **Premiado** ou **Não premiado** (o que ainda está em apuração só aparece em "Todo resultado"). Tocar no concurso mostra as apostas, com os números acertados cheios e os errados só no contorno; tocar na aposta abre a página dela, onde está o valor do prêmio.
+
 ## Índices com a regra nova dos prêmios, botão de efetivar e menu dos Jogos (desde a 0.46)
 
 - **Índices (k1 e k2)**: a Medida Provisória 1.407, de 10/12/2026, baixou a parte da arrecadação que vai para os prêmios de 43,79% para 41,68% (menos na Timemania), e o app avisava "Regras da Quina mudaram: os índices podem estar errados". A parte dos prêmios agora depende do concurso (`fracoes_premio_anteriores` no `parametros_k.json` 1.6): o último de cada jogo com a regra antiga foi achado refazendo o rateio pago pela Caixa, que bate no centavo. Os concursos especiais de antes entram na conta com a regra nova. Se a medida cair no Congresso, o aviso volta e basta acrescentar uma linha no arquivo.

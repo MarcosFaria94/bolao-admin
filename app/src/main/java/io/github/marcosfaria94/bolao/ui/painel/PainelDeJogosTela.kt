@@ -73,8 +73,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.marcosfaria94.bolao.bolao
 import io.github.marcosfaria94.bolao.data.Aposta
+import io.github.marcosfaria94.bolao.data.Apuracao
 import io.github.marcosfaria94.bolao.data.Estado
 import io.github.marcosfaria94.bolao.data.Indices
+import io.github.marcosfaria94.bolao.domain.Conferencia
 import io.github.marcosfaria94.bolao.domain.Datas
 import io.github.marcosfaria94.bolao.domain.Dinheiro
 import io.github.marcosfaria94.bolao.domain.Extra
@@ -238,13 +240,17 @@ fun PainelDeJogosTela(estado: Estado, resumo: List<ItemDoResumo>, abrir: (String
                     TituloDosJogos(compartilhar = if (registradas.isEmpty()) null else {
                         { escopo.launch { compartilharJogos(ctx, grupos, itens) } }
                     })
-                    // Os jogos favoritos (desde a 0.29, um botão que abre a tela deles; na 0.28, uma seção no fim).
-                    if (!selecionando) BotaoDosFavoritos(estado.favoritos.size) { abrir(ROTA_FAVORITOS) }
-                    // Os rascunhos (desde a 0.45, logo abaixo dos favoritos; pedido do usuário: "tire o registro de Rascunho das
-                    // pendências, coloque próximo de jogos favoritos"). Com os rascunhos desligados, só enquanto houver algum.
+                    // Os três atalhos, na ordem pedida pelo usuário na 0.47: Rascunhos, Jogos favoritos e Jogos anteriores.
+                    // Os rascunhos (desde a 0.45, fora das pendências): com eles desligados, só enquanto houver algum.
                     val nRascunhos = Operacoes.rascunhos(estado).size
                     if (!selecionando && (estado.parametros.permitirRascunhos || nRascunhos > 0)) {
-                        AtalhoDosRascunhos(TITULO_RASCUNHOS, nRascunhos, Modifier.padding(bottom = 4.dp)) { abrir(ROTA_RASCUNHOS) }
+                        AtalhoDosRascunhos(TITULO_RASCUNHOS, nRascunhos, Modifier.padding(top = 2.dp, bottom = 4.dp)) { abrir(ROTA_RASCUNHOS) }
+                    }
+                    // Os jogos favoritos (desde a 0.29, um botão que abre a tela deles; na 0.28, uma seção no fim).
+                    if (!selecionando) BotaoDosFavoritos(estado.favoritos.size) { abrir(ROTA_FAVORITOS) }
+                    // Os jogos já sorteados (desde a 0.47).
+                    if (!selecionando) {
+                        BotaoDosAnteriores(jogosAnteriores(estado, hoje).size, Modifier.padding(top = 2.dp, bottom = 4.dp)) { abrir(ROTA_ANTERIORES) }
                     }
                     // A dica (desde a 0.28, no lugar das lixeiras): segurar uma aposta abre a seleção.
                     if (podem.isNotEmpty() && !selecionando) Dica(DICA_DAS_APOSTAS)
@@ -873,7 +879,7 @@ private fun SeloDasApostas(n: Int, modifier: Modifier = Modifier) {
 
 /** O nome do concurso especial em cima do número (desde a 0.30): o brilho e "MEGA DA VIRADA", em dourado. */
 @Composable
-private fun NomeDoEspecial(nome: String) {
+internal fun NomeDoEspecial(nome: String) {
     val cor = corDestaque()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = cor, modifier = Modifier.size(16.dp))
@@ -1008,26 +1014,34 @@ private fun Dp.emSp(): TextUnit = with(LocalDensity.current) { this@emSp.toSp() 
 
 /**
  * Uma dezena como no volante: a bola na cor da modalidade com o número em branco (desde a 0.29, as cores
- * oficiais, [coresDaBola]: na Timemania, amarela com o número verde, sem contorno desde a 0.37).
+ * oficiais, [coresDaBola]: na Timemania, amarela com o número verde, sem contorno desde a 0.37). Com [errou] (os
+ * jogos anteriores, desde a 0.47), só o contorno, como o número errado do volante.
  */
 @Composable
-private fun Bolinha(texto: String, cor: CoresDaBola, tamanho: Dp, forma: Shape = CircleShape) {
-    var mod = Modifier.size(tamanho).background(cor.fundo, forma)
-    if (cor.comContorno) mod = mod.border(1.5.dp, cor.contorno, forma)
+private fun Bolinha(texto: String, cor: CoresDaBola, tamanho: Dp, forma: Shape = CircleShape, errou: Boolean = false) {
+    var mod = Modifier.size(tamanho).background(if (errou) MaterialTheme.colorScheme.surfaceContainerHigh else cor.fundo, forma)
+    if (errou) {
+        // No tema escuro, mais claro: o azul da Quina e o da +Milionária sumiriam no fundo.
+        val contorno = if (isSystemInDarkTheme()) lerp(cor.contorno, Color.White, 0.4f) else cor.contorno
+        mod = mod.border(1.5.dp, contorno.copy(alpha = 0.6f), forma)
+    } else if (cor.comContorno) {
+        mod = mod.border(1.5.dp, cor.contorno, forma)
+    }
     Box(mod, contentAlignment = Alignment.Center) {
         val letra = (tamanho * 0.42f).emSp()
-        Text(texto, color = cor.numero, fontSize = letra, lineHeight = letra, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        Text(texto, color = if (errou) MaterialTheme.colorScheme.onSurfaceVariant else cor.numero, fontSize = letra, lineHeight = letra, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
     }
 }
 
 /** Uma etiqueta ao lado das bolas: o time do coração (com o brasão), o mês de sorte, o bilhete da Federal. */
 @Composable
-private fun Etiqueta(texto: String, inicio: @Composable () -> Unit) {
+private fun Etiqueta(texto: String, acertou: Color? = null, inicio: @Composable () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .height(BOLA)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(50))
+            .then(if (acertou != null) Modifier.border(2.dp, acertou, RoundedCornerShape(50)) else Modifier)
             .padding(start = 6.dp, end = 12.dp),
     ) {
         inicio()
@@ -1048,7 +1062,8 @@ private fun DezenasEmBolas(a: Aposta) =
 /**
  * As dezenas do jogo em bolas coloridas, como no volante: os números (em ordem), os trevos (+Milionária),
  * o time do coração e o mês de sorte; as 7 colunas da Super Sete; os 14 palpites da Loteca; o bilhete
- * da Federal. Nas apostas do Painel, nos jogos favoritos e na escolha do favorito no volante (desde a 0.28).
+ * da Federal. Nas apostas do Painel, nos jogos favoritos e na escolha do favorito no volante (desde a 0.28). Com a
+ * [apuracao] (os jogos anteriores, desde a 0.47), os acertos ficam cheios e os erros, só no contorno.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -1060,31 +1075,41 @@ fun DezenasDoJogo(
     palpitesLoteca: List<String> = emptyList(),
     bilheteFederal: String? = null,
     vazio: Boolean = false,
+    apuracao: Apuracao? = null,
 ) {
     val cor = coresDaBola(m)
+    // Sem os números sorteados (a apuração ainda não chegou), nada é marcado como erro.
+    val sorteadas = apuracao?.let { it.dezenasSorteadas + it.segundoSorteio }?.takeIf { it.isNotEmpty() }
+    val trevosSorteados = apuracao?.trevosSorteados?.takeIf { it.isNotEmpty() }
+    val acertouOExtra = cor.contorno.takeIf { apuracao != null && extra != null && Conferencia.mesmoNome(extra, apuracao.extraSorteado) }
     val corDoTrevo = coresDaBola(Tarjas.trevo(m))
     val quadrada = RoundedCornerShape(30)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         when (m.formato) {
             Formato.NUMEROS -> {
                 val tamanho = if (numeros.size > 20) BOLA_PEQUENA else BOLA
-                numeros.sorted().forEach { Bolinha(m.rotulo(it), cor, tamanho) }
-                trevos.sorted().forEach { Bolinha(it.toString(), corDoTrevo, BOLA, quadrada) }
+                numeros.sorted().forEach { Bolinha(m.rotulo(it), cor, tamanho, errou = sorteadas != null && it !in sorteadas) }
+                trevos.sorted().forEach { Bolinha(it.toString(), corDoTrevo, BOLA, quadrada, errou = trevosSorteados != null && it !in trevosSorteados) }
                 when (m.extra) {
                     Extra.TIME_DO_CORACAO -> extra?.let { caixa ->
                         val time = timeDoCoracao(caixa)
-                        Etiqueta(nomeDoTime(caixa) ?: caixa) { if (time != null) Brasao(time, 26.dp) }
+                        Etiqueta(nomeDoTime(caixa) ?: caixa, acertouOExtra) { if (time != null) Brasao(time, 26.dp) }
                     }
                     Extra.MES_DE_SORTE -> extra?.let { mes ->
-                        Etiqueta(mes.lowercase().replaceFirstChar { it.uppercase() }) {
+                        Etiqueta(mes.lowercase().replaceFirstChar { it.uppercase() }, acertouOExtra) {
                             Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = cor.contorno, modifier = Modifier.size(20.dp))
                         }
                     }
                     Extra.NENHUM -> Unit
                 }
             }
-            Formato.COLUNAS -> numeros.forEach { Bolinha(if (it in 0..9) it.toString() else "-", cor, BOLA, quadrada) }
-            Formato.LOTECA -> palpitesLoteca.forEach { Bolinha(it.ifBlank { "-" }, cor, BOLA_PEQUENA, quadrada) }
+            Formato.COLUNAS -> numeros.forEachIndexed { i, n ->
+                Bolinha(if (n in 0..9) n.toString() else "-", cor, BOLA, quadrada, errou = sorteadas != null && sorteadas.getOrNull(i) != n)
+            }
+            Formato.LOTECA -> palpitesLoteca.forEachIndexed { i, p ->
+                val resultado = apuracao?.resultadosLoteca?.getOrNull(i).orEmpty()
+                Bolinha(p.ifBlank { "-" }, cor, BOLA_PEQUENA, quadrada, errou = resultado.isNotBlank() && resultado != p)
+            }
             Formato.FEDERAL -> Etiqueta(bilheteFederal?.let { "Bilhete $it" } ?: "Bilhete") {
                 Icon(Icons.Outlined.Description, contentDescription = null, tint = cor.contorno, modifier = Modifier.size(20.dp))
             }

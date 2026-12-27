@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.marcosfaria94.bolao.data.Comprovante
+import io.github.marcosfaria94.bolao.data.Aposta
 import io.github.marcosfaria94.bolao.data.Estado
 import io.github.marcosfaria94.bolao.data.Lancamento
 import io.github.marcosfaria94.bolao.data.Operacoes
@@ -222,29 +223,32 @@ fun etiquetaDoMovimento(e: Estado, mv: Movimento, hoje: LocalDate): Etiqueta? {
         TipoLancamento.APORTE -> Etiqueta(if (l.eventual) "Adicional" else "Mensal", TomEtiqueta.NEUTRO)
         TipoLancamento.APOSTA -> {
             val a = l.apostaId?.let { id -> e.apostas.firstOrNull { it.id == id } } ?: return null
-            when {
-                // Desde a 0.36, "A confirmar" (até a 0.35, "Sem comprovante").
-                // Desde a 0.44 "Não efetivada" (de 0.36 a 0.43, "A confirmar").
-                Operacoes.aguardandoComprovante(a) -> Etiqueta("Não efetivada", TomEtiqueta.VERMELHO)
-                Operacoes.aguardandoConferencia(a) -> Etiqueta("A conferir", TomEtiqueta.ROXO)
-                else -> {
-                    val s = situacaoDe(a, hoje)
-                    val tom = when (s) {
-                        Situacao.AGUARDANDO -> TomEtiqueta.AZUL
-                        Situacao.APURACAO -> TomEtiqueta.LARANJA
-                        // A aposta premiada tem o "Premiada" em ouro; o item do prêmio diz "Resgatado", sem ele.
-                        Situacao.PREMIADA, Situacao.PREMIADA_A_APURAR -> TomEtiqueta.OURO
-                        Situacao.NAO_PREMIADA -> TomEtiqueta.NEUTRO
-                    }
-                    Etiqueta(situacaoCurta(a, s, hoje), tom)
-                }
-            }
+            etiquetaDaAposta(a, hoje)
         }
         TipoLancamento.RATEIO -> e.rateios.firstOrNull { it.numero == l.rateioNumero }?.takeIf { it.pendenteDeAnexo }?.let { r ->
             if (Operacoes.pixCompletos(e, r)) Etiqueta("A conferir", TomEtiqueta.ROXO) else Etiqueta("Esperando os Pix", TomEtiqueta.VERMELHO)
         }
         TipoLancamento.PREMIO -> Etiqueta("Resgatado", TomEtiqueta.NEUTRO)
         else -> null
+    }
+}
+
+/** A etiqueta da aposta [a] no Histórico e nos jogos anteriores (ver [etiquetaDoMovimento]). */
+fun etiquetaDaAposta(a: Aposta, hoje: LocalDate): Etiqueta = when {
+    // Desde a 0.36, "A confirmar" (até a 0.35, "Sem comprovante").
+    // Desde a 0.44 "Não efetivada" (de 0.36 a 0.43, "A confirmar").
+    Operacoes.aguardandoComprovante(a) -> Etiqueta("Não efetivada", TomEtiqueta.VERMELHO)
+    Operacoes.aguardandoConferencia(a) -> Etiqueta("A conferir", TomEtiqueta.ROXO)
+    else -> {
+        val s = situacaoDe(a, hoje)
+        val tom = when (s) {
+            Situacao.AGUARDANDO -> TomEtiqueta.AZUL
+            Situacao.APURACAO -> TomEtiqueta.LARANJA
+            // A aposta premiada tem o "Premiada" em ouro; o item do prêmio diz "Resgatado", sem ele.
+            Situacao.PREMIADA, Situacao.PREMIADA_A_APURAR -> TomEtiqueta.OURO
+            Situacao.NAO_PREMIADA -> TomEtiqueta.NEUTRO
+        }
+        Etiqueta(situacaoCurta(a, s, hoje), tom)
     }
 }
 
