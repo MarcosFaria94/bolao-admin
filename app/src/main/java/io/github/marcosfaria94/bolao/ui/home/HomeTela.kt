@@ -186,9 +186,9 @@ fun HomeTela(
     }
 }
 
-/** O "Filtrar" da linha do Histórico. [destaque]: o filtro está fora do padrão (o botão fica preenchido). */
+/** O "Filtrar" da linha do Histórico (e, desde a 0.48, os botões dos jogos anteriores). [destaque]: o filtro está fora do padrão (o botão fica preenchido). */
 @Composable
-private fun BotaoDoHistorico(
+internal fun BotaoDoHistorico(
     rotulo: String,
     icone: ImageVector,
     descricao: String,

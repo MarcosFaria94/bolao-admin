@@ -110,6 +110,9 @@ import io.github.marcosfaria94.bolao.ui.comum.Icones
 import io.github.marcosfaria94.bolao.ui.comum.PaddingTela
 import io.github.marcosfaria94.bolao.ui.home.GrupoEmAndamento
 import io.github.marcosfaria94.bolao.ui.home.jogosEmAndamento
+import io.github.marcosfaria94.bolao.ui.home.quantosEmAndamento
+import io.github.marcosfaria94.bolao.ui.tema.corAguardando
+import androidx.compose.material.icons.outlined.History
 import io.github.marcosfaria94.bolao.ui.home.pendenciaDoJogo
 import io.github.marcosfaria94.bolao.domain.indices.ResultadoK
 import io.github.marcosfaria94.bolao.ui.jogos.NAO_DIVULGADO
@@ -180,12 +183,53 @@ const val ROTA_PAINEL = "meus-jogos"
  *
  * Desde a 0.30: os jogos por modalidade ([porModalidade]: a tarja uma vez só e os concursos embaixo, o especial
  * dentro da modalidade dele); cada concurso começa fechado, com o selo de quantas apostas logo depois do número.
+ *
+ * Desde a 0.48 os jogos (e tudo o que está escrito acima sobre eles) ficam na tela [JogosEmAndamentoTela]; aqui, só as
+ * pendências e os botões das listas de jogos.
  */
 @Composable
-fun PainelDeJogosTela(estado: Estado, resumo: List<ItemDoResumo>, abrir: (String) -> Unit, apostar: () -> Unit) {
+fun PainelDeJogosTela(estado: Estado, resumo: List<ItemDoResumo>, abrir: (String) -> Unit) {
     val ctx = LocalContext.current
     // Com as pendências na tela, o aviso "Ação necessária" do celular já cumpriu o papel.
     LaunchedEffect(Unit) { Notificador.limparAcoes(ctx, ctx.bolao.repo.sessao) }
+    val hoje = LocalDate.now()
+    LazyColumn(contentPadding = PaddingTela, verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
+        item(key = "resumo") { CartaoDoResumo(resumo, abrir) }
+        item(key = "titulo-jogos") {
+            Column {
+                TituloDaSecao(TITULO_DOS_JOGOS)
+                val margem = Modifier.padding(top = 2.dp, bottom = 4.dp)
+                // Os jogos em andamento (desde a 0.48, pedido do usuário: até a 0.47 ficavam soltos aqui embaixo).
+                BotaoDosJogos(TITULO_EM_ANDAMENTO, Icones.Trevo, corEntrada(), quantosEmAndamento(estado, hoje), margem) { abrir(ROTA_EM_ANDAMENTO) }
+                // Os outros três na ordem pedida pelo usuário na 0.47: Rascunhos, Jogos favoritos e Jogos anteriores.
+                // Os rascunhos (desde a 0.45, fora das pendências): com eles desligados, só enquanto houver algum.
+                val nRascunhos = Operacoes.rascunhos(estado).size
+                if (estado.parametros.permitirRascunhos || nRascunhos > 0) {
+                    AtalhoDosRascunhos(TITULO_RASCUNHOS, nRascunhos, margem) { abrir(ROTA_RASCUNHOS) }
+                }
+                // Os jogos favoritos (desde a 0.29, um botão que abre a tela deles; na 0.28, uma seção no fim).
+                BotaoDosFavoritos(estado.favoritos.size) { abrir(ROTA_FAVORITOS) }
+                // Os jogos já apurados (desde a 0.47).
+                BotaoDosJogos(TITULO_ANTERIORES, Icons.Outlined.History, corAguardando(), jogosAnteriores(estado).size, margem) { abrir(ROTA_ANTERIORES) }
+            }
+        }
+    }
+}
+
+/** O endereço da tela dos jogos em andamento (desde a 0.48, o botão "Jogos em andamento" do Painel de Jogos). */
+const val ROTA_EM_ANDAMENTO = "jogos-em-andamento"
+
+/** O título da tela e do botão. */
+const val TITULO_EM_ANDAMENTO = "Jogos em andamento"
+
+/**
+ * Os jogos em andamento (desde a 0.48 numa tela própria, pedido do usuário; até a 0.47 ficavam soltos no Painel de
+ * Jogos, embaixo dos botões), do mesmo jeito que eram no Painel: por modalidade, com o "Compartilhar", a seleção para
+ * excluir e a estrelinha dos favoritos.
+ */
+@Composable
+fun JogosEmAndamentoTela(estado: Estado, abrir: (String) -> Unit, apostar: () -> Unit) {
+    val ctx = LocalContext.current
     val indices = remember { ctx.bolao.indices }
     val itens by indices.itens.collectAsStateWithLifecycle()
     val hoje = LocalDate.now()
@@ -234,24 +278,11 @@ fun PainelDeJogosTela(estado: Estado, resumo: List<ItemDoResumo>, abrir: (String
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
-            item(key = "resumo") { CartaoDoResumo(resumo, abrir) }
-            item(key = "titulo-jogos") {
+            item(key = "titulo-em-andamento") {
                 Column {
-                    TituloDosJogos(compartilhar = if (registradas.isEmpty()) null else {
+                    TituloDaSecao(contadorDeJogos(todas.size).uppercase(), compartilhar = if (registradas.isEmpty()) null else {
                         { escopo.launch { compartilharJogos(ctx, grupos, itens) } }
                     })
-                    // Os três atalhos, na ordem pedida pelo usuário na 0.47: Rascunhos, Jogos favoritos e Jogos anteriores.
-                    // Os rascunhos (desde a 0.45, fora das pendências): com eles desligados, só enquanto houver algum.
-                    val nRascunhos = Operacoes.rascunhos(estado).size
-                    if (!selecionando && (estado.parametros.permitirRascunhos || nRascunhos > 0)) {
-                        AtalhoDosRascunhos(TITULO_RASCUNHOS, nRascunhos, Modifier.padding(top = 2.dp, bottom = 4.dp)) { abrir(ROTA_RASCUNHOS) }
-                    }
-                    // Os jogos favoritos (desde a 0.29, um botão que abre a tela deles; na 0.28, uma seção no fim).
-                    if (!selecionando) BotaoDosFavoritos(estado.favoritos.size) { abrir(ROTA_FAVORITOS) }
-                    // Os jogos já sorteados (desde a 0.47).
-                    if (!selecionando) {
-                        BotaoDosAnteriores(jogosAnteriores(estado, hoje).size, Modifier.padding(top = 2.dp, bottom = 4.dp)) { abrir(ROTA_ANTERIORES) }
-                    }
                     // A dica (desde a 0.28, no lugar das lixeiras): segurar uma aposta abre a seleção.
                     if (podem.isNotEmpty() && !selecionando) Dica(DICA_DAS_APOSTAS)
                 }
@@ -555,14 +586,9 @@ const val EXCLUIR = "Excluir"
 const val CANCELAR_SELECAO = "Cancelar a seleção"
 
 /**
- * O título dos jogos ("MEUS JOGOS", como os grupos dos Ajustes, na cor de destaque do painel; até a
- * 0.18, "JOGOS EM ANDAMENTO"), separando-os das pendências; à direita, o "Compartilhar" (só com alguma
- * aposta registrada; até a 0.18, "Compartilhar jogos").
+ * O título de uma seção ("MEUS JOGOS", no Painel; "5 JOGOS", nos jogos em andamento), na cor de destaque do painel; à
+ * direita, o "Compartilhar" quando há (só com alguma aposta registrada).
  */
-@Composable
-private fun TituloDosJogos(compartilhar: (() -> Unit)?) = TituloDaSecao(TITULO_DOS_JOGOS, compartilhar)
-
-/** O título de uma seção do Painel ("MEUS JOGOS", "JOGOS FAVORITOS"), com o "Compartilhar" quando há. */
 @Composable
 private fun TituloDaSecao(titulo: String, compartilhar: (() -> Unit)? = null) {
     Row(

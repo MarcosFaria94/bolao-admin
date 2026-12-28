@@ -43,40 +43,40 @@ class Novidades047Test {
         aposta("f", Modalidade.QUINA, 7180, LocalDate.of(2026, 12, 7), registrada = false),
     )
     private val estado = vazio.copy(apostas = lista)
-    private val anteriores = jogosAnteriores(estado, hoje)
-    private fun ids(f: FiltroDosAnteriores) = anterioresDoFiltro(anteriores, f, hoje).map { it.id }
+    private val anteriores = jogosAnteriores(estado)
+    private fun ids(f: FiltroDosAnteriores) = anterioresDoFiltro(anteriores, f).map { it.id }
 
     @Test
-    fun soOsRegistradosJaSorteados() {
-        assertEquals(listOf("a", "b", "c", "d"), anteriores.map { it.id })
+    fun soOsRegistradosJaApurados() {
+        // Desde a 0.48, o sorteado que ainda espera a apuração ("d") fica de fora.
+        assertEquals(listOf("a", "b", "c"), anteriores.map { it.id })
         // Cada aposta registrada está no Painel ou nos anteriores, nunca nos dois.
         val emAndamento = jogosEmAndamento(estado, hoje).flatMap { it.apostas }.filter { it.registrada }.map { it.id }
         assertTrue(emAndamento.intersect(anteriores.map { it.id }.toSet()).isEmpty())
-        assertEquals(lista.count { it.registrada }, emAndamento.size + anteriores.size)
+        assertEquals(listOf("e"), emAndamento)
     }
 
     @Test
     fun oFiltroComecaComTudo() {
-        assertEquals(listOf("a", "b", "c", "d"), ids(FiltroDosAnteriores()))
+        assertEquals(listOf("a", "b", "c"), ids(FiltroDosAnteriores()))
         assertEquals(listOf("Todas modalidades", "Todo período"), listOf(TODAS_MODALIDADES, TODO_PERIODO))
         assertEquals(listOf("Todo resultado", "Premiado", "Não premiado"), ResultadoDoJogo.entries.map { it.rotulo })
     }
 
     @Test
     fun cadaParteDoFiltro() {
-        assertEquals(listOf("a", "b"), ids(FiltroDosAnteriores(modalidade = Modalidade.QUINA)))
-        assertEquals(listOf("c"), ids(FiltroDosAnteriores(mes = YearMonth.of(2026, 11))))
+        assertEquals(listOf("a", "b"), ids(FiltroDosAnteriores(modalidades = setOf(Modalidade.QUINA))))
+        assertEquals(listOf("c"), ids(FiltroDosAnteriores(meses = setOf(YearMonth.of(2026, 11)))))
         assertEquals(listOf("b"), ids(FiltroDosAnteriores(resultado = ResultadoDoJogo.PREMIADO)))
-        // O que ainda está em apuração ("d") não é "Não premiado".
         assertEquals(listOf("a", "c"), ids(FiltroDosAnteriores(resultado = ResultadoDoJogo.NAO_PREMIADO)))
-        assertEquals(emptyList<String>(), ids(FiltroDosAnteriores(Modalidade.LOTOFACIL, YearMonth.of(2026, 12), ResultadoDoJogo.PREMIADO)))
+        assertEquals(emptyList<String>(), ids(FiltroDosAnteriores(setOf(Modalidade.LOTOFACIL), setOf(YearMonth.of(2026, 12)), ResultadoDoJogo.PREMIADO)))
     }
 
     @Test
     fun porConcursoDoMaisRecente() {
         val c = concursosAnteriores(anteriores)
-        assertEquals(listOf(3863, 7184, 3830), c.map { it.concurso })
-        assertEquals(listOf("Em apuração", "1 premiada", "Não premiada"), c.map { etiquetaDoConcurso(it, hoje).texto })
+        assertEquals(listOf(7184, 3830), c.map { it.concurso })
+        assertEquals(listOf("1 premiada", "Não premiada"), c.map { etiquetaDoConcurso(it, hoje).texto })
         val so = ConcursoAnterior(Modalidade.QUINA, 7184, hoje, listOf(lista[1]))
         assertEquals("Premiada", etiquetaDoConcurso(so, hoje).texto)
     }

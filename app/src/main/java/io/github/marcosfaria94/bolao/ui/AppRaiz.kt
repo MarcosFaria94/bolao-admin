@@ -159,7 +159,13 @@ import io.github.marcosfaria94.bolao.ui.comum.LocalAvisos
 import io.github.marcosfaria94.bolao.ui.painel.FavoritosTela
 import io.github.marcosfaria94.bolao.ui.painel.TITULO_FAVORITOS
 import io.github.marcosfaria94.bolao.ui.painel.JogosAnterioresTela
+import io.github.marcosfaria94.bolao.ui.painel.FiltroDosAnteriores
+import io.github.marcosfaria94.bolao.ui.painel.FiltroDosAnterioresTela
+import io.github.marcosfaria94.bolao.ui.painel.JogosEmAndamentoTela
 import io.github.marcosfaria94.bolao.ui.painel.ROTA_ANTERIORES
+import io.github.marcosfaria94.bolao.ui.painel.ROTA_EM_ANDAMENTO
+import io.github.marcosfaria94.bolao.ui.painel.ROTA_FILTRO_ANTERIORES
+import io.github.marcosfaria94.bolao.ui.painel.TITULO_EM_ANDAMENTO
 import io.github.marcosfaria94.bolao.ui.painel.ROTA_FAVORITOS
 import io.github.marcosfaria94.bolao.ui.painel.TITULO_ANTERIORES
 import io.github.marcosfaria94.bolao.ui.extincao.ExtincaoTela
@@ -240,12 +246,12 @@ internal fun paginaAoSoltar(comeco: Int, agora: Float, velocidade: Float): Int {
 private const val VELOCIDADE_DA_TROCA = 900f
 
 /** Telas que não limpam o filtro do Histórico: o próprio "Filtrar", os Comprovantes e o Painel de Jogos. */
-private val MANTEM_O_FILTRO = setOf(ROTA_FILTRO, ROTA_COMPROVANTES, ROTA_PAINEL, ROTA_FAVORITOS, ROTA_ANTERIORES, PADRAO_RASCUNHOS)
+private val MANTEM_O_FILTRO = setOf(ROTA_FILTRO, ROTA_COMPROVANTES, ROTA_PAINEL, ROTA_FAVORITOS, ROTA_ANTERIORES, ROTA_FILTRO_ANTERIORES, ROTA_EM_ANDAMENTO, PADRAO_RASCUNHOS)
 
 /** Telas sem a seta de voltar na barra de cima (fecham deslizando o dedo, puxando para baixo ou pelo voltar do celular). */
 private val SEM_SETA = setOf(
     "aporte", "rateio", "extrato", "extrato/{mes}", ROTA_FILTRO, "saldo", ROTA_COMPROVANTES, ROTA_PAINEL, ROTA_SECAO_AJUSTES, "integridade",
-    ROTA_INDICES, ROTA_SESSOES, ROTA_FAVORITOS, ROTA_ANTERIORES, ROTA_ESTATISTICAS, PADRAO_RASCUNHOS,
+    ROTA_INDICES, ROTA_SESSOES, ROTA_FAVORITOS, ROTA_ANTERIORES, ROTA_FILTRO_ANTERIORES, ROTA_EM_ANDAMENTO, ROTA_ESTATISTICAS, PADRAO_RASCUNHOS,
 )
 
 /** A página do jogo (o volante, a aposta aberta ou os Detalhes): nos Detalhes, o título "← Aposta" também volta. */
@@ -450,6 +456,9 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
     var menuDosJogos by rememberSaveable { mutableStateOf(false) }
     var escolhendoEstatisticas by rememberSaveable { mutableStateOf(false) }
 
+    // O filtro dos jogos anteriores (desde a 0.48, numa tela própria): recomeça com tudo cada vez que a tela deles é aberta.
+    var filtroDosAnteriores by rememberSaveable { mutableStateOf(FiltroDosAnteriores()) }
+
     // Uma aba (ex.: a pendência "Fazer a aposta de hoje" abre os Jogos) troca de aba; o resto abre por cima.
     fun abrir(r: String) {
         val aba = Aba.entries.firstOrNull { it.rota == r }
@@ -465,6 +474,10 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
             r == "apostar" -> irParaAba(Aba.JOGOS)
             r in PARA_O_PAINEL -> abrirPainel()
             r in PARA_OS_AJUSTES -> irParaAba(Aba.AJUSTES)
+            r == ROTA_ANTERIORES -> {
+                filtroDosAnteriores = FiltroDosAnteriores()
+                nav.navigate(r) { launchSingleTop = true }
+            }
             // O Modo de teste saiu dos Ajustes (desde a 0.21): fica na tela das sessões.
             r == "ajustes/teste" -> nav.navigate(ROTA_SESSOES) { launchSingleTop = true }
             else -> nav.navigate(r) { launchSingleTop = true }
@@ -545,6 +558,8 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
         ROTA_PAINEL -> "Painel de Jogos"
         ROTA_FAVORITOS -> TITULO_FAVORITOS
         ROTA_ANTERIORES -> TITULO_ANTERIORES
+        ROTA_FILTRO_ANTERIORES -> "Filtrar"
+        ROTA_EM_ANDAMENTO -> TITULO_EM_ANDAMENTO
         PADRAO_RASCUNHOS -> TITULO_RASCUNHOS
         ROTA_SESSOES -> TITULO_SESSOES
         ROTA_SECAO_AJUSTES -> SecaoAjuste.de(e?.arguments?.getString("secao"))?.titulo(estado.individual) ?: "Ajustes"
@@ -591,8 +606,9 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
 
     // O Painel de Jogos abre com as cores próprias (azul-marinho e dourado, como o ícone): o esquema
     // muda só enquanto ele está na tela (a barra do título e o fundo também).
-    // Desde a 0.29, também os jogos favoritos (que abrem pelo Painel, com a mesma disposição) e, desde a 0.47, os anteriores.
-    val doPainel = rota == ROTA_PAINEL || rota == ROTA_FAVORITOS || rota == ROTA_ANTERIORES
+    // Desde a 0.29, também os jogos favoritos (que abrem pelo Painel, com a mesma disposição), desde a 0.47, os anteriores e, desde a 0.48,
+    // o filtro deles e os jogos em andamento.
+    val doPainel = rota in setOf(ROTA_PAINEL, ROTA_FAVORITOS, ROTA_ANTERIORES, ROTA_FILTRO_ANTERIORES, ROTA_EM_ANDAMENTO)
     val esquema = MaterialTheme.colorScheme
     val escuro = isSystemInDarkTheme()
     val cores = remember(esquema, doPainel, escuro) { if (doPainel) coresDoPainel(esquema, escuro) else esquema }
@@ -786,7 +802,7 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
             composable(ROTA_PAINEL) { e ->
                 TelaDeCima(nav, e) {
                     Box(Modifier.fillMaxSize().deslizarParaFechar { fechar(nav, e) }) {
-                        PainelDeJogosTela(estado, resumo, abrir = ::abrir, apostar = { irParaAba(Aba.JOGOS) })
+                        PainelDeJogosTela(estado, resumo, abrir = ::abrir)
                     }
                 }
             }
@@ -811,7 +827,23 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
             // Os jogos anteriores (desde a 0.47, o botão do Painel depois dos favoritos): fecham como o Painel.
             composable(ROTA_ANTERIORES) { e ->
                 TelaDeCima(nav, e) {
-                    Box(Modifier.fillMaxSize().deslizarParaFechar { fechar(nav, e) }) { JogosAnterioresTela(estado, abrir = ::abrir) }
+                    Box(Modifier.fillMaxSize().deslizarParaFechar { fechar(nav, e) }) {
+                        JogosAnterioresTela(estado, filtroDosAnteriores, abrir = ::abrir)
+                    }
+                }
+            }
+            // O "Filtrar" dos jogos anteriores (desde a 0.48), como o do Histórico.
+            composable(ROTA_FILTRO_ANTERIORES) { e ->
+                TelaDeCima(nav, e) {
+                    FiltroDosAnterioresTela(estado, filtroDosAnteriores, mudar = { filtroDosAnteriores = it }, aoFechar = { fechar(nav, e) })
+                }
+            }
+            // Os jogos em andamento (desde a 0.48, o botão do Painel; antes, soltos no próprio Painel): fecham como ele.
+            composable(ROTA_EM_ANDAMENTO) { e ->
+                TelaDeCima(nav, e) {
+                    Box(Modifier.fillMaxSize().deslizarParaFechar { fechar(nav, e) }) {
+                        JogosEmAndamentoTela(estado, abrir = ::abrir, apostar = { irParaAba(Aba.JOGOS) })
+                    }
                 }
             }
             // As sessões (o "Alternar sessão" da barra de cima, desde a 0.21): puxar para baixo ou deslizar para os

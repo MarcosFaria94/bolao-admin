@@ -61,7 +61,7 @@ private const val COLUNAS_TIPOS = 3
 private const val COLUNAS_MESES = 3
 
 /** Nome curto do mês, no quadrinho ("Nov"): o ano fica no título de cada ano. */
-private val MESES = listOf("Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez")
+internal val MESES = listOf("Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez")
 
 /**
  * "Filtrar" o Histórico da Home: os tipos e os meses, vários de cada vez (sem nada marcado vale
@@ -172,7 +172,7 @@ fun FiltroTela(estado: Estado, filtro: FiltroHome, mudar: (FiltroHome) -> Unit, 
 
 /** "TIPO", "MÊS": como os títulos dos grupos dos Ajustes. */
 @Composable
-private fun TituloDoFiltro(nome: String, primeiro: Boolean = false) {
+internal fun TituloDoFiltro(nome: String, primeiro: Boolean = false) {
     Text(
         nome,
         style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp, letterSpacing = 1.sp),
@@ -184,7 +184,7 @@ private fun TituloDoFiltro(nome: String, primeiro: Boolean = false) {
 
 /** Os [itens] numa grade de [colunas] colunas (a última linha completa com espaços vazios). */
 @Composable
-private fun <T> Grade(itens: List<T>, colunas: Int, conteudo: @Composable (T) -> Unit) {
+internal fun <T> Grade(itens: List<T>, colunas: Int, conteudo: @Composable (T) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         itens.chunked(colunas).forEach { linha ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -200,7 +200,7 @@ private fun <T> Grade(itens: List<T>, colunas: Int, conteudo: @Composable (T) ->
  * canto; desmarcado, só o contorno fino. Tocar marca ou desmarca.
  */
 @Composable
-private fun Quadrinho(
+internal fun Quadrinho(
     marcado: Boolean,
     altura: Dp,
     aoTocar: () -> Unit,

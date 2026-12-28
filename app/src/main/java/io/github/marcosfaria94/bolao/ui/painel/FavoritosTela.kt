@@ -54,7 +54,9 @@ import io.github.marcosfaria94.bolao.data.Aposta
 import io.github.marcosfaria94.bolao.data.Estado
 import io.github.marcosfaria94.bolao.data.Favorito
 import io.github.marcosfaria94.bolao.data.Favoritos
+import io.github.marcosfaria94.bolao.data.Indices
 import io.github.marcosfaria94.bolao.data.Operacoes
+import io.github.marcosfaria94.bolao.data.Repositorio
 import io.github.marcosfaria94.bolao.data.novoId
 import io.github.marcosfaria94.bolao.domain.Dinheiro
 import io.github.marcosfaria94.bolao.ui.aposta.novaAposta
@@ -112,15 +114,7 @@ fun FavoritosTela(estado: Estado) {
         selecao = null
         escopo.launch {
             try {
-                var feitas: List<Aposta> = emptyList()
-                val agoraMs = System.currentTimeMillis()
-                repo.atualizar { e ->
-                    // Cada aposta com o seu próprio id (o mesmo favorito pode ser apostado mais de uma vez).
-                    val apostas = planos.map { it.aposta.copy(id = novoId(), criadaEm = agoraMs) }
-                    val (x, lista) = Favoritos.consolidar(e, apostas, LocalDate.now(), agoraMs)
-                    feitas = lista
-                    Operacoes.guardarIndices(x, itens, indices::resultadoDoEspecial)
-                }
+                val feitas = registrarPlanos(repo, indices, planos)
                 avisos.showSnackbar(mensagemDosFavoritos(feitas, estado.individual))
             } catch (t: Throwable) {
                 avisos.showSnackbar("Não foi possível apostar: ${t.message}")
@@ -210,6 +204,20 @@ fun FavoritosTela(estado: Estado) {
             aoFechar = { excluir = null },
         )
     }
+}
+
+/** Registra as apostas dos [planos] (os favoritos e, desde a 0.48, os jogos anteriores jogados de novo) e devolve as registradas. */
+internal suspend fun registrarPlanos(repo: Repositorio, indices: Indices, planos: List<PlanoDoFavorito>): List<Aposta> {
+    var feitas: List<Aposta> = emptyList()
+    val agora = System.currentTimeMillis()
+    repo.atualizar { e ->
+        // Cada aposta com o seu próprio id (o mesmo favorito pode ser apostado mais de uma vez).
+        val apostas = planos.map { it.aposta.copy(id = novoId(), criadaEm = agora) }
+        val (x, lista) = Favoritos.consolidar(e, apostas, LocalDate.now(), agora)
+        feitas = lista
+        Operacoes.guardarIndices(x, indices.itens.value, indices::resultadoDoEspecial)
+    }
+    return feitas
 }
 
 /** "O jogo de 5 números da Quina sai dos favoritos. As apostas já feitas com ele continuam." */
@@ -381,4 +389,4 @@ private fun SemFavoritos() {
     }
 }
 
-const val SEM_FAVORITOS = "Nenhum jogo favorito. Toque na estrela de uma aposta, em Meus jogos (ou na do volante), para guardar os números dela aqui."
+const val SEM_FAVORITOS = "Nenhum jogo favorito. Toque na estrela de uma aposta, em Jogos em andamento (ou na do volante), para guardar os números dela aqui."
