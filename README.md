@@ -171,6 +171,10 @@ Os dados (integrantes, chaves Pix, saldo, comprovantes) ficam **só no celular**
 - O **desdobramento** pode partir dos números (todos os jogos de N números) ou dos prêmios (quantos prêmios numa faixa, se acertar — o antigo "quantidade de prêmios").
 - O **empacotamento** (o número de empacotamento D(v, k, t)): o máximo de jogos simples sem repetir nenhum grupo da menor faixa (na Mega, nenhuma quadra em dois jogos). Mostra o limite de Johnson (na Mega com os 60 números, 32.450), o limite contando só os grupos (32.509) e quantos jogos a calculadora consegue montar (20.425).
 
+## Contador de repetições (desde a 0.49)
+
+- **Jogos anteriores**: cada jogo mostra em quantos concursos diferentes os mesmos números já foram jogados ("Jogado em 3 concursos"), contando também os jogos em andamento. O mesmo jogo duas vezes no mesmo concurso conta uma vez só.
+
 ## Jogos em andamento e a nova tela dos Jogos anteriores (desde a 0.48)
 
 - **Painel de Jogos**: os jogos que ficavam soltos embaixo dos botões agora abrem pelo botão **Jogos em andamento**, do mesmo jeito que eram (com o **Compartilhar**, a seleção para excluir e a estrelinha). Os botões ficam na ordem **Jogos em andamento**, **Rascunhos**, **Jogos favoritos** e **Jogos anteriores**.

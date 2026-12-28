@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -69,8 +70,10 @@ import io.github.marcosfaria94.bolao.data.Aposta
 import io.github.marcosfaria94.bolao.data.Estado
 import io.github.marcosfaria94.bolao.data.Favorito
 import io.github.marcosfaria94.bolao.data.Favoritos
+import io.github.marcosfaria94.bolao.domain.Conferencia
 import io.github.marcosfaria94.bolao.domain.Datas
 import io.github.marcosfaria94.bolao.domain.Especiais
+import io.github.marcosfaria94.bolao.domain.Formato
 import io.github.marcosfaria94.bolao.domain.Limites
 import io.github.marcosfaria94.bolao.domain.Modalidade
 import io.github.marcosfaria94.bolao.ui.aposta.novaAposta
@@ -202,6 +205,31 @@ fun jogoDaAposta(a: Aposta): Favorito = Favorito(a.id, a.modalidade, a.numeros, 
 fun semJogosIguais(apostas: List<Aposta>): List<Aposta> =
     apostas.fold(emptyList()) { l, a -> if (l.any { Favoritos.mesmoJogo(jogoDaAposta(it), a) }) l else l + a }
 
+/** O que faz dois jogos serem o mesmo (como [Favoritos.mesmoJogo]), para contar as repetições sem comparar todos com todos. */
+private fun chaveDoJogo(a: Aposta): List<Any> = listOf(
+    a.modalidade,
+    if (a.modalidade.formato == Formato.COLUNAS) a.numeros else a.numeros.sorted(),
+    a.trevos.sorted(),
+    Conferencia.normalizar(a.extra.orEmpty()),
+)
+
+/**
+ * Em quantos concursos diferentes cada jogo já foi feito (desde a 0.49, pedido do usuário), pelo id da aposta: contam todas as
+ * registradas, também as que esperam o sorteio; o mesmo jogo duas vezes no mesmo concurso conta uma. Sem a Loteca: os mesmos
+ * palpites, noutro concurso, são de outros times.
+ */
+fun concursosDeCadaJogo(e: Estado): Map<String, Int> =
+    e.apostas.filter { it.registrada && Favoritos.podeFavoritar(it) }
+        .groupBy(::chaveDoJogo)
+        .flatMap { (_, l) ->
+            val n = l.distinctBy { it.concurso }.size
+            l.map { it.id to n }
+        }
+        .toMap()
+
+/** "Jogado em 1 concurso", "Jogado em 3 concursos". */
+fun textoDasRepeticoes(concursos: Int): String = if (concursos == 1) "Jogado em 1 concurso" else "Jogado em $concursos concursos"
+
 /** O que a confirmação do "Jogar novamente" diz dos jogos que não vão: os [iguais] aos outros e os que ainda não dá. */
 fun textoDosQueFicam(iguais: Int, impedimentos: List<String>): String? = listOfNotNull(
     when (iguais) {
@@ -251,6 +279,7 @@ fun JogosAnterioresTela(estado: Estado, filtro: FiltroDosAnteriores, abrir: (Str
         return
     }
     val visiveis = anterioresDoFiltro(jogos, filtro)
+    val repeticoes = remember(estado.apostas) { concursosDeCadaJogo(estado) }
     val grupos = agruparAnteriores(concursosAnteriores(visiveis), agrupamento, hoje)
     // A seleção (segurar um jogo): null = sem seleção. A Loteca não entra: os jogos dela mudam a cada concurso.
     val podem = visiveis.filter(Favoritos::podeFavoritar).map { it.id }.toSet()
@@ -301,7 +330,7 @@ fun JogosAnterioresTela(estado: Estado, filtro: FiltroDosAnteriores, abrir: (Str
                         items(g.concursos, key = { "${it.modalidade}:${it.concurso}" }) { c ->
                             CartaoDoConcursoAnterior(
                                 c, agrupamento, hoje, abrir,
-                                podem = podem, selecao = marcados,
+                                repeticoes = repeticoes, podem = podem, selecao = marcados,
                                 aoSegurar = { ids -> selecao = ids.toSet() },
                                 aoMarcar = aoMarcar,
                             )
@@ -417,6 +446,7 @@ private fun CartaoDoConcursoAnterior(
     agrupamento: Agrupamento,
     hoje: LocalDate,
     abrir: (String) -> Unit,
+    repeticoes: Map<String, Int>,
     podem: Set<String>,
     selecao: Set<String>?,
     aoSegurar: (List<String>) -> Unit,
@@ -507,6 +537,7 @@ private fun CartaoDoConcursoAnterior(
                 LinhaDoJogoAnterior(
                     a, hoje,
                     comEtiqueta = c.apostas.size > 1,
+                    concursos = repeticoes[a.id],
                     podeSelecionar = pode,
                     selecionada = selecao?.let { a.id in it },
                     aoTocar = {
@@ -526,12 +557,13 @@ private fun CartaoDoConcursoAnterior(
  * Uma aposta já apurada: o número, a situação (sozinha no concurso, ela já está no alto), o jogo em bolas e os acertos; tocar
  * abre a página dela. Segurar abre a seleção ([aoSegurar]); nela ([selecionada] não nulo), a caixa, e tocar marca ou desmarca.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun LinhaDoJogoAnterior(
     a: Aposta,
     hoje: LocalDate,
     comEtiqueta: Boolean,
+    concursos: Int?,
     podeSelecionar: Boolean,
     selecionada: Boolean?,
     aoTocar: () -> Unit,
@@ -571,8 +603,23 @@ private fun LinhaDoJogoAnterior(
             }
         }
         DezenasDoJogo(a.modalidade, a.numeros, a.trevos, a.extra, a.palpitesLoteca, a.bilheteFederal, vazio = true, apuracao = a.apuracao)
-        a.apuracao?.acertos?.takeIf { it.isNotBlank() }?.let {
-            Text("Acertos: $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Os acertos e, à direita, em quantos concursos o jogo já foi feito (com a letra grande, desce para a linha de baixo).
+        FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth().padding(end = 4.dp)) {
+            val estilo = MaterialTheme.typography.bodyMedium
+            Text(
+                a.apuracao?.acertos?.takeIf { it.isNotBlank() }?.let { "Acertos: $it" }.orEmpty(),
+                style = estilo,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (concursos != null) {
+                // Repetido, em destaque.
+                val cor = if (concursos > 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Repeat, contentDescription = null, tint = cor, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(textoDasRepeticoes(concursos), style = estilo, fontWeight = if (concursos > 1) FontWeight.Bold else FontWeight.Normal, color = cor)
+                }
+            }
         }
     }
 }
