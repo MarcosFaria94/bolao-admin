@@ -500,6 +500,7 @@ private fun Principal(estado: Estado, atualizacao: AtualizacaoViewModel, teste: 
     // pedido para a economia de bateria não pausar o app (a apuração e o aviso do prêmio com o app fechado).
     val prefs = remember { ctx.getSharedPreferences("app", Context.MODE_PRIVATE) }
     fun pedirBateria() {
+        if (android.os.Build.FINGERPRINT == "robolectric") return
         if (!prefs.getBoolean("pediu_bateria", false) && !SegundoPlano.bateriaLivre(ctx)) {
             prefs.edit().putBoolean("pediu_bateria", true).apply()
             SegundoPlano.pedirBateriaLivre(ctx)

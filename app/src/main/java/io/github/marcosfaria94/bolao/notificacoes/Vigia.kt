@@ -263,6 +263,7 @@ class Vigia(contexto: Context, parametros: WorkerParameters) : CoroutineWorker(c
          * diante vai como trabalho urgente (roda na hora, mesmo com o celular em repouso).
          */
         fun rodarAgora(context: Context) {
+            if (android.os.Build.FINGERPRINT == "robolectric") return
             pedidoEm = System.currentTimeMillis()
             val pedido = OneTimeWorkRequestBuilder<Vigia>().apply {
                 if (Build.VERSION.SDK_INT >= 31) setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)

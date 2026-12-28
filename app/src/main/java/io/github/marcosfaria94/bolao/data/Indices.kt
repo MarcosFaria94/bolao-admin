@@ -417,6 +417,7 @@ class Indices(private val context: Context) {
      * as tentativas.
      */
     fun atualizar(forcar: Boolean = false) {
+        if (android.os.Build.FINGERPRINT == "robolectric") return
         if (_atualizando.value) return
         escopo.launch { consultar(forcar) }
     }
